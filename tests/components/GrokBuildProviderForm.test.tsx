@@ -22,9 +22,8 @@ vi.mock("@/components/JsonEditor", () => ({
 }));
 
 describe("GrokBuildProviderForm", () => {
-  it("offers curated Grok Build presets and applies one", async () => {
-    const user = userEvent.setup();
-    const { container } = render(
+  it("only offers the official preset now that third-party relays are removed", async () => {
+    render(
       <GrokBuildProviderForm
         submitLabel="Save"
         onSubmit={() => {}}
@@ -32,40 +31,12 @@ describe("GrokBuildProviderForm", () => {
       />,
     );
 
-    // 国产官方直连（cn_official）不在 Grok Build 预设列表里
-    expect(screen.queryByRole("button", { name: /BytePlus/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Kimi/ })).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: /PatewayAI/ }));
-
-    const baseUrlInput =
-      container.querySelector<HTMLInputElement>("#codexBaseUrl");
-    const nameInput =
-      container.querySelector<HTMLInputElement>('input[name="name"]');
-    expect(baseUrlInput?.value).toBe("https://api.pateway.ai/v1");
-    expect(nameInput?.value).toBe("PatewayAI");
-  });
-
-  it("points the get-API-key link at the preset's apiKeyUrl", async () => {
-    const user = userEvent.setup();
-    const { container } = render(
-      <GrokBuildProviderForm
-        submitLabel="Save"
-        onSubmit={() => {}}
-        onCancel={() => {}}
-      />,
-    );
-
-    await user.click(screen.getByRole("button", { name: /88API/ }));
-
-    const websiteInput = container.querySelector<HTMLInputElement>(
-      'input[name="websiteUrl"]',
-    );
-    expect(websiteInput?.value).toBe("https://88api.ai");
-    expect(screen.getByRole("link", { name: /API Key/ })).toHaveAttribute(
-      "href",
-      "https://88api.ai/sign-up?aff=HSGY",
-    );
+    // 第三方 / 聚合预设已整体移除：只剩 Grok Official
+    expect(
+      screen.getByRole("button", { name: "Grok Official" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /PatewayAI/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /88API/ })).toBeNull();
   });
 
   it("submits a complete config.toml payload with Grok defaults", async () => {

@@ -18,14 +18,12 @@
  * - CodexOAuthSection → 空桩：新建官方卡不动登录方式 = 跟随 Codex 当前登录；
  * - OAuth hooks → 未登录；通用配置 hooks → 未勾选、片段为空，快照与片段无关。
  *
- * 预设取舍：
- * - Claude「需要格式转换的 openai_chat」：OpenRouter 现在走 Anthropic 原生，
- *   GitHub Copilot 必须 OAuth 登录，选 Nvidia；
+ * 预设取舍（第三方平台预设已整体移除，只在保留的分类里取样）：
+ * - Claude「需要格式转换的 openai_chat」：Mistral AI；
  * - Claude「上下文窗口类键」：Kimi For Coding（同时带 CLAUDE_CODE_MAX_CONTEXT_TOKENS
  *   和 CLAUDE_CODE_AUTO_COMPACT_WINDOW）；
- * - Codex「原生 Responses 第三方」：xAI (Grok)（category=third_party、显式
- *   apiFormat=openai_responses、目录带原生 Responses 专用字段）；
- * - Codex「openai_chat + 模型目录」：Nvidia（另带 codexChatReasoning）。
+ * - Codex「原生 Responses + 模型目录」：DeepSeek；
+ * - Codex「openai_chat + 模型目录 + 思考档」：Mistral AI。
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -126,22 +124,22 @@ interface GoldenCase {
 
 const CLAUDE_CASES: GoldenCase[] = [
   { preset: "Claude Official", fillApiKey: false },
-  { preset: "RelaxyCode", fillApiKey: true },
+  { preset: "Mistral AI", fillApiKey: true },
   {
     preset: "AWS Bedrock (API Key)",
     fillApiKey: true,
     templateValues: { AWS_REGION: "us-east-1" },
   },
-  { preset: "Nvidia", fillApiKey: true },
+  { preset: "DeepSeek", fillApiKey: true },
   { preset: "Kimi For Coding", fillApiKey: true },
-  { preset: "E-FlowCode", fillApiKey: true },
+  { preset: "BaiLing", fillApiKey: true },
 ];
 
 const CODEX_CASES: GoldenCase[] = [
   { preset: "OpenAI Official", fillApiKey: false },
-  { preset: "xAI (Grok)", fillApiKey: true },
-  { preset: "Nvidia", fillApiKey: true },
-  { preset: "E-FlowCode", fillApiKey: true },
+  { preset: "DeepSeek", fillApiKey: true },
+  { preset: "Mistral AI", fillApiKey: true },
+  { preset: "BaiLing", fillApiKey: true },
 ];
 
 const API_KEY_INPUT_ID: Record<GoldenAppId, string> = {

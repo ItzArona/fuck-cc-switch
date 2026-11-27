@@ -13,7 +13,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProviderForm } from "@/components/providers/forms/ProviderForm";
 import { codexProviderPresets } from "@/config/codexProviderPresets";
 import { geminiProviderPresets } from "@/config/geminiProviderPresets";
-import { grokBuildProviderPresets } from "@/config/grokBuildProviderPresets";
 import type { AppId } from "@/lib/api";
 import { server } from "../msw/server";
 import { createTestQueryClient } from "../utils/testQueryClient";
@@ -39,8 +38,9 @@ vi.mock("@/components/providers/forms/CodexOAuthSection", () => ({
 }));
 
 vi.mock("@/components/providers/forms/hooks", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/components/providers/forms/hooks")>();
+  const actual = await importOriginal<
+    typeof import("@/components/providers/forms/hooks")
+  >();
   return {
     ...actual,
     useCopilotAuth: () => ({
@@ -84,11 +84,13 @@ function projectAsLive() {
             ui: { theme: "dark" },
           };
         } else {
-          settings.config = `${String(settingsConfig.config ?? "")}${LIVE_TOML}`;
+          settings.config = `${String(
+            settingsConfig.config ?? ""
+          )}${LIVE_TOML}`;
         }
         return HttpResponse.json({ settings, inactive: [] });
-      },
-    ),
+      }
+    )
   );
 }
 
@@ -102,7 +104,7 @@ function renderForm(appId: AppId, bases: Base[]) {
         onCancel={vi.fn()}
         onEditorBaseChange={(base) => bases.push(base)}
       />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
 }
 
@@ -110,7 +112,7 @@ function clickPreset(name: string) {
   const matches = screen
     .getAllByRole("button")
     .filter(
-      (button) => button.querySelector("span.truncate")?.textContent === name,
+      (button) => button.querySelector("span.truncate")?.textContent === name
     );
   expect(matches, `预设按钮「${name}」应唯一`).toHaveLength(1);
   fireEvent.click(matches[0]);
@@ -142,9 +144,8 @@ describe("新增对话框的草稿投影", () => {
 
     let base = await nextBase(bases, 0);
     await waitFor(() => expect(editorTexts()).toContain(String(base!.config)));
-
     const preset = codexProviderPresets.find(
-      (item) => item.category !== "official" && item.name === "Nvidia",
+      (item) => item.category !== "official" && item.name === "DeepSeek"
     )!;
     let seen = bases.length;
     clickPreset(preset.name);
@@ -155,7 +156,7 @@ describe("新增对话框的草稿投影", () => {
     seen = bases.length;
     clickPreset("providerPreset.custom");
     base = await nextBase(bases, seen);
-    expect(String(base!.config)).not.toContain("nvidia");
+    expect(String(base!.config)).not.toContain("deepseek");
     await waitFor(() => expect(editorTexts()).toContain(String(base!.config)));
   });
 
@@ -163,42 +164,36 @@ describe("新增对话框的草稿投影", () => {
     const bases: Base[] = [];
     renderForm("gemini", bases);
     await nextBase(bases, 0);
-
+    // 第三方平台预设已移除：Gemini 只剩官方卡，选中后全局设置仍应保留
     const preset = geminiProviderPresets.find(
-      (item) => item.category !== "official",
+      (item) => item.category === "official"
     )!;
     let seen = bases.length;
     clickPreset(preset.name);
     let base = await nextBase(bases, seen);
     expect((base!.env as Record<string, unknown>).GEMINI_SANDBOX).toBe(
-      "docker",
+      "docker"
     );
 
     seen = bases.length;
     clickPreset("providerPreset.custom");
     base = await nextBase(bases, seen);
     expect((base!.env as Record<string, unknown>).GEMINI_SANDBOX).toBe(
-      "docker",
+      "docker"
     );
     await waitFor(() =>
       expect(
-        editorTexts().some((text) => text.includes("GEMINI_SANDBOX=docker")),
-      ).toBe(true),
+        editorTexts().some((text) => text.includes("GEMINI_SANDBOX=docker"))
+      ).toBe(true)
     );
   });
 
-  it("Grok Build：选预设后显示投影内容，切到官方卡作废底", async () => {
+  it("Grok Build：第三方预设移除后只剩官方卡，选中即作废底", async () => {
     const bases: Base[] = [];
     renderForm("grokbuild", bases);
     await nextBase(bases, 0);
 
-    const preset = grokBuildProviderPresets[0];
-    const seen = bases.length;
-    clickPreset(preset.nameKey ?? preset.name);
-    const base = await nextBase(bases, seen);
-    await waitFor(() => expect(editorTexts()).toContain(String(base!.config)));
-
-    fireEvent.click(screen.getByRole("button", { name: /Grok Official/ }));
+    clickPreset("Grok Official");
     await waitFor(() => expect(bases.at(-1)).toBeNull());
   });
 });

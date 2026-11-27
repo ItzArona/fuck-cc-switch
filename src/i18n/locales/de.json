@@ -2359,7 +2359,6 @@
       "all": "Alle",
       "login": "Konto-Anmeldung",
       "vendor": "Modellhersteller",
-      "thirdparty": "Drittanbieter",
       "cloud": "Cloud-Anbieter",
       "local": "Lokal",
       "plugin": "Plugin-Konfigurationen",
@@ -2369,7 +2368,6 @@
     "groupHint": {
       "login": "Kein API-Schlüssel: Melden Sie sich mit einem vorhandenen Konto an. Alles außer Claude läuft über das Routing.",
       "vendor": "Die eigenen APIs und Coding-Pläne der Hersteller. Die China-Site, die globale Site und die Pläne eines Herstellers teilen sich eine Zeile; die Version wählen Sie im nächsten Schritt.",
-      "thirdparty": "Plattformen, die viele Modelle bündeln, oder Relays, die offizielle Modelle weiterverkaufen.",
       "cloud": "Modelle mit einem Cloud-Anbieter-Konto aufrufen.",
       "local": "Inferenzserver, die auf diesem Computer laufen. Starten Sie zuerst den Server und laden Sie ein Modell; der Schlüssel ist nur ein Platzhalter.",
       "plugin": "Modellzuweisungs-Konfigurationen für OpenCode-Plugins.",

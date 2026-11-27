@@ -33,6 +33,38 @@ exports[`ProviderForm 预设新增行金标 > claude > AWS Bedrock (API Key) 1`]
 }
 `;
 
+exports[`ProviderForm 预设新增行金标 > claude > BaiLing 1`] = `
+{
+  "apiKeyLocations": [
+    "settingsConfig.env.ANTHROPIC_AUTH_TOKEN",
+  ],
+  "row": {
+    "icon": "bailing",
+    "iconColor": "",
+    "meta": {
+      "apiFormat": "anthropic",
+      "endpointAutoSelect": true,
+    },
+    "name": "BaiLing",
+    "notes": "",
+    "presetCategory": "cn_official",
+    "presetId": "claude-<index>",
+    "settingsConfig": {
+      "env": {
+        "ANTHROPIC_AUTH_TOKEN": "sk-golden-test",
+        "ANTHROPIC_BASE_URL": "https://api.ant-ling.com/anthropic",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "Ling-2.6-1T",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "Ling-2.6-1T",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "Ling-2.6-1T",
+        "ANTHROPIC_MODEL": "Ling-2.6-1T",
+        "CLAUDE_CODE_AUTO_MODE_SERVER": "0",
+      },
+    },
+    "websiteUrl": "https://developer.ant-ling.com/zh-CN/docs/",
+  },
+}
+`;
+
 exports[`ProviderForm 预设新增行金标 > claude > Claude Official 1`] = `
 {
   "apiKeyLocations": [],
@@ -54,31 +86,34 @@ exports[`ProviderForm 预设新增行金标 > claude > Claude Official 1`] = `
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > claude > E-FlowCode 1`] = `
+exports[`ProviderForm 预设新增行金标 > claude > DeepSeek 1`] = `
 {
   "apiKeyLocations": [
     "settingsConfig.env.ANTHROPIC_AUTH_TOKEN",
   ],
   "row": {
-    "icon": "eflowcode",
-    "iconColor": "#000000",
+    "icon": "deepseek",
+    "iconColor": "#1E88E5",
     "meta": {
       "apiFormat": "anthropic",
       "endpointAutoSelect": true,
     },
-    "name": "E-FlowCode",
+    "name": "DeepSeek",
     "notes": "",
-    "presetCategory": "third_party",
+    "presetCategory": "cn_official",
     "presetId": "claude-<index>",
     "settingsConfig": {
       "env": {
         "ANTHROPIC_AUTH_TOKEN": "sk-golden-test",
-        "ANTHROPIC_BASE_URL": "https://e-flowcode.cc",
+        "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-flash[1m]",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-flash[1m]",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-flash[1m]",
+        "ANTHROPIC_MODEL": "deepseek-flash[1m]",
         "CLAUDE_CODE_AUTO_MODE_SERVER": "0",
-        "ENABLE_TOOL_SEARCH": "true",
       },
     },
-    "websiteUrl": "https://e-flowcode.cc",
+    "websiteUrl": "https://platform.deepseek.com",
   },
 }
 `;
@@ -112,152 +147,193 @@ exports[`ProviderForm 预设新增行金标 > claude > Kimi For Coding 1`] = `
         "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "262144",
       },
     },
-    "websiteUrl": "https://www.kimi.com/code/?aff=cc-switch",
+    "websiteUrl": "https://www.kimi.com/code/",
   },
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > claude > Nvidia 1`] = `
+exports[`ProviderForm 预设新增行金标 > claude > Mistral AI 1`] = `
 {
   "apiKeyLocations": [
     "settingsConfig.env.ANTHROPIC_AUTH_TOKEN",
   ],
   "row": {
-    "icon": "nvidia",
-    "iconColor": "#000000",
-    "meta": {
-      "apiFormat": "openai_chat",
-      "endpointAutoSelect": true,
-    },
-    "name": "Nvidia",
-    "notes": "",
-    "presetCategory": "aggregator",
-    "presetId": "claude-<index>",
-    "settingsConfig": {
-      "env": {
-        "ANTHROPIC_AUTH_TOKEN": "sk-golden-test",
-        "ANTHROPIC_BASE_URL": "https://integrate.api.nvidia.com",
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "moonshotai/kimi-k2.6",
-        "ANTHROPIC_DEFAULT_OPUS_MODEL": "moonshotai/kimi-k2.6",
-        "ANTHROPIC_DEFAULT_SONNET_MODEL": "moonshotai/kimi-k2.6",
-        "ANTHROPIC_MODEL": "moonshotai/kimi-k2.6",
-        "CLAUDE_CODE_AUTO_MODE_SERVER": "0",
-      },
-    },
-    "websiteUrl": "https://build.nvidia.com",
-  },
-}
-`;
-
-exports[`ProviderForm 预设新增行金标 > claude > RelaxyCode 1`] = `
-{
-  "apiKeyLocations": [
-    "settingsConfig.env.ANTHROPIC_AUTH_TOKEN",
-  ],
-  "row": {
-    "icon": "relaxcode",
+    "icon": "mistral",
     "iconColor": "",
     "meta": {
-      "apiFormat": "anthropic",
+      "apiFormat": "openai_chat",
       "endpointAutoSelect": true,
     },
-    "name": "RelaxyCode",
+    "name": "Mistral AI",
     "notes": "",
-    "presetCategory": "third_party",
+    "presetCategory": "cn_official",
     "presetId": "claude-<index>",
     "settingsConfig": {
       "env": {
         "ANTHROPIC_AUTH_TOKEN": "sk-golden-test",
-        "ANTHROPIC_BASE_URL": "https://www.relaxycode.com",
+        "ANTHROPIC_BASE_URL": "https://api.mistral.ai",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "mistral-small-2603",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "mistral-large-4[1m]",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "mistral-large-4[1m]",
+        "ANTHROPIC_MODEL": "mistral-large-4[1m]",
         "CLAUDE_CODE_AUTO_MODE_SERVER": "0",
       },
     },
-    "websiteUrl": "https://www.relaxycode.com",
+    "websiteUrl": "https://mistral.ai",
   },
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > codex > E-FlowCode 1`] = `
+exports[`ProviderForm 预设新增行金标 > codex > BaiLing 1`] = `
 {
   "apiKeyLocations": [
     "settingsConfig.auth.OPENAI_API_KEY",
   ],
   "row": {
-    "icon": "eflowcode",
-    "iconColor": "#000000",
-    "meta": {
-      "apiFormat": "openai_responses",
-      "endpointAutoSelect": true,
-    },
-    "name": "E-FlowCode",
-    "notes": "",
-    "presetCategory": "third_party",
-    "presetId": "codex-<index>",
-    "settingsConfig": {
-      "auth": {
-        "OPENAI_API_KEY": "sk-golden-test",
-      },
-      "config": "model_provider = "custom"
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
-
-[model_providers.custom]
-name = "E-FlowCode"
-base_url = "https://e-flowcode.cc/v1"
-wire_api = "responses"
-requires_openai_auth = true
-model_context_window = 1000000
-model_auto_compact_token_limit = 9000000",
-    },
-    "websiteUrl": "https://e-flowcode.cc",
-  },
-}
-`;
-
-exports[`ProviderForm 预设新增行金标 > codex > Nvidia 1`] = `
-{
-  "apiKeyLocations": [
-    "settingsConfig.auth.OPENAI_API_KEY",
-  ],
-  "row": {
-    "icon": "nvidia",
-    "iconColor": "#000000",
+    "icon": "bailing",
+    "iconColor": "",
     "meta": {
       "apiFormat": "openai_chat",
       "endpointAutoSelect": true,
     },
-    "name": "Nvidia",
+    "name": "BaiLing",
     "notes": "",
-    "presetCategory": "aggregator",
+    "presetCategory": "cn_official",
     "presetId": "codex-<index>",
     "settingsConfig": {
       "auth": {
         "OPENAI_API_KEY": "sk-golden-test",
       },
       "config": "model_provider = "custom"
-model = "moonshotai/kimi-k2.6"
+model = "Ling-2.6-1T"
 model_reasoning_effort = "high"
 
 [model_providers.custom]
-name = "nvidia"
-base_url = "https://integrate.api.nvidia.com/v1"
+name = "bailing"
+base_url = "https://api.ant-ling.com/v1"
 wire_api = "responses"
 requires_openai_auth = true",
       "modelCatalog": {
         "models": [
           {
             "contextWindow": 262144,
-            "displayName": "Kimi K2.6",
-            "inputModalities": [
-              "text",
-              "image",
-            ],
-            "model": "moonshotai/kimi-k2.6",
+            "displayName": "Ling-2.6-1T",
+            "model": "Ling-2.6-1T",
           },
         ],
       },
     },
-    "websiteUrl": "https://build.nvidia.com",
+    "websiteUrl": "https://developer.ant-ling.com/zh-CN/docs/",
+  },
+}
+`;
+
+exports[`ProviderForm 预设新增行金标 > codex > DeepSeek 1`] = `
+{
+  "apiKeyLocations": [
+    "settingsConfig.auth.OPENAI_API_KEY",
+  ],
+  "row": {
+    "icon": "deepseek",
+    "iconColor": "#1E88E5",
+    "meta": {
+      "apiFormat": "openai_responses",
+      "endpointAutoSelect": true,
+    },
+    "name": "DeepSeek",
+    "notes": "",
+    "presetCategory": "cn_official",
+    "presetId": "codex-<index>",
+    "settingsConfig": {
+      "auth": {
+        "OPENAI_API_KEY": "sk-golden-test",
+      },
+      "config": "model_provider = "custom"
+model = "deepseek-flash"
+model_reasoning_effort = "high"
+
+[model_providers.custom]
+name = "deepseek"
+base_url = "https://api.deepseek.com"
+wire_api = "responses"
+requires_openai_auth = true",
+      "modelCatalog": {
+        "models": [
+          {
+            "contextWindow": 1048576,
+            "displayName": "DeepSeek V4.1 Flash",
+            "inputModalities": [
+              "text",
+              "image",
+            ],
+            "model": "deepseek-flash",
+            "reasoningLevels": [
+              "low",
+              "high",
+              "max",
+            ],
+          },
+        ],
+      },
+    },
+    "websiteUrl": "https://platform.deepseek.com",
+  },
+}
+`;
+
+exports[`ProviderForm 预设新增行金标 > codex > Mistral AI 1`] = `
+{
+  "apiKeyLocations": [
+    "settingsConfig.auth.OPENAI_API_KEY",
+  ],
+  "row": {
+    "icon": "mistral",
+    "iconColor": "",
+    "meta": {
+      "apiFormat": "openai_chat",
+      "endpointAutoSelect": true,
+    },
+    "name": "Mistral AI",
+    "notes": "",
+    "presetCategory": "cn_official",
+    "presetId": "codex-<index>",
+    "settingsConfig": {
+      "auth": {
+        "OPENAI_API_KEY": "sk-golden-test",
+      },
+      "config": "model_provider = "custom"
+model = "mistral-large-4"
+model_reasoning_effort = "high"
+
+[model_providers.custom]
+name = "mistral"
+base_url = "https://api.mistral.ai/v1"
+wire_api = "responses"
+requires_openai_auth = true",
+      "modelCatalog": {
+        "models": [
+          {
+            "contextWindow": 1000000,
+            "displayName": "Mistral Large 4",
+            "inputModalities": [
+              "text",
+              "image",
+            ],
+            "model": "mistral-large-4",
+          },
+          {
+            "contextWindow": 256000,
+            "displayName": "Mistral Small 4",
+            "inputModalities": [
+              "text",
+              "image",
+            ],
+            "model": "mistral-small-2603",
+          },
+        ],
+      },
+    },
+    "websiteUrl": "https://mistral.ai",
   },
 }
 `;
@@ -280,78 +356,6 @@ exports[`ProviderForm 预设新增行金标 > codex > OpenAI Official 1`] = `
       "config": "",
     },
     "websiteUrl": "https://chatgpt.com/codex",
-  },
-}
-`;
-
-exports[`ProviderForm 预设新增行金标 > codex > xAI (Grok) 1`] = `
-{
-  "apiKeyLocations": [
-    "settingsConfig.auth.OPENAI_API_KEY",
-  ],
-  "row": {
-    "icon": "xai",
-    "iconColor": "#000000",
-    "meta": {
-      "apiFormat": "openai_responses",
-      "endpointAutoSelect": true,
-    },
-    "name": "xAI (Grok)",
-    "notes": "",
-    "presetCategory": "third_party",
-    "presetId": "codex-<index>",
-    "settingsConfig": {
-      "auth": {
-        "OPENAI_API_KEY": "sk-golden-test",
-      },
-      "config": "model_provider = "custom"
-model = "grok-4.7"
-model_reasoning_effort = "high"
-
-[model_providers.custom]
-name = "xai"
-base_url = "https://api.x.ai/v1"
-wire_api = "responses"
-requires_openai_auth = true",
-      "modelCatalog": {
-        "models": [
-          {
-            "contextWindow": 500000,
-            "defaultReasoningLevel": "high",
-            "displayName": "Grok 4.7",
-            "inputModalities": [
-              "text",
-              "image",
-            ],
-            "model": "grok-4.7",
-            "reasoningLevels": [
-              "low",
-              "medium",
-              "high",
-              "xhigh",
-            ],
-            "supportsParallelToolCalls": true,
-          },
-          {
-            "contextWindow": 500000,
-            "displayName": "Grok 4.5",
-            "inputModalities": [
-              "text",
-              "image",
-            ],
-            "model": "grok-4.5",
-            "reasoningLevels": [
-              "low",
-              "medium",
-              "high",
-              "xhigh",
-            ],
-            "supportsParallelToolCalls": true,
-          },
-        ],
-      },
-    },
-    "websiteUrl": "https://x.ai/api",
   },
 }
 `;

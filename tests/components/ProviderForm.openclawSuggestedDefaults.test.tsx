@@ -59,7 +59,7 @@ describe("ProviderForm OpenClaw suggested defaults", () => {
       .getAllByRole("button")
       .find(
         (button) =>
-          button.querySelector("span.truncate")?.textContent === "OpenRouter",
+          button.querySelector("span.truncate")?.textContent === "DeepSeek",
       );
     fireEvent.click(row!);
     fireEvent.change(container.querySelector("#openclaw-key")!, {
@@ -69,7 +69,7 @@ describe("ProviderForm OpenClaw suggested defaults", () => {
     const config = JSON.parse(editor.value);
     config.apiKey = "sk-test";
     config.models = [
-      { id: "anthropic/claude-sonnet-5.5", name: "Claude Sonnet 5.5" },
+      { id: "deepseek-flash", name: "DeepSeek Flash" },
       { id: "stealth/ox-alpha", name: "Ox Alpha" },
     ];
     fireEvent.change(editor, { target: { value: JSON.stringify(config) } });
@@ -77,7 +77,7 @@ describe("ProviderForm OpenClaw suggested defaults", () => {
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0].suggestedDefaults.modelCatalog).toEqual({
-      "my-or/anthropic/claude-sonnet-5.5": { alias: "Sonnet" },
+      "my-or/deepseek-flash": { alias: "Flash" },
       "my-or/stealth/ox-alpha": {},
     });
   });

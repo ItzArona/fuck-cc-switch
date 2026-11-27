@@ -47,6 +47,7 @@ import {
   presetDisplayName,
   presetDomain,
   presetGroup,
+  presetListed,
   presetMatches,
   presetNeedsRouting,
   presetPlanLabel,
@@ -560,6 +561,12 @@ function PresetPicker({
   const [category, setCategory] = useState<PickerCategory>("all");
   const searchRef = useRef<HTMLInputElement>(null);
 
+  // 第三方平台预设（聚合站 / 中转站）不进入任何列表
+  const listedEntries = useMemo(
+    () => entries.filter((entry) => presetListed(entry.preset)),
+    [entries],
+  );
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => searchRef.current?.focus());
     return () => cancelAnimationFrame(frame);
@@ -580,17 +587,18 @@ function PresetPicker({
 
   const groups = useMemo(() => {
     const byGroup = new Map<PresetGroup, PresetEntry[]>();
-    for (const entry of entries) {
+    for (const entry of listedEntries) {
       const group = presetGroup(entry.preset);
+      if (!group) continue;
       byGroup.set(group, [...(byGroup.get(group) ?? []), entry]);
     }
     return byGroup;
-  }, [entries]);
+  }, [listedEntries]);
 
   // 同一家的多个版本合成一行，数量也按行数算
   const matching = useMemo(
-    () => getVisiblePresetRows(entries, { query, t }),
-    [entries, query, t],
+    () => getVisiblePresetRows(listedEntries, { query, t }),
+    [listedEntries, query, t],
   );
   const matchingUniversal = useMemo(
     () =>

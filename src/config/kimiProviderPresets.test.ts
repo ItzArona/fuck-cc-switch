@@ -55,16 +55,12 @@ describe("kimiProviderPresets", () => {
       compatible.map((preset) => preset.name),
     );
     expect(new Set(kimiProviderPresets.map(presetGroup))).toEqual(
-      new Set(["vendor", "thirdparty", "cloud", "local"]),
+      // thirdparty 分类已移除：第三方平台预设返回 null，不再出现在任何列表里
+      new Set(["vendor", null, "cloud", "local"]),
     );
-    for (const name of [
-      "88API",
-      "A6API",
-      "AICodeMirror",
-      "OpenRouter",
-      "TokenFactory",
-    ]) {
-      expect(presetGroup(find(name))).toBe("thirdparty");
+    for (const name of ["OpenRouter", "TokenFactory", "AiHubMix"]) {
+      // 第三方平台分类已移除：聚合 / 中转预设返回 null，不再出现在任何列表里
+      expect(presetGroup(find(name))).toBe(null);
       expect(find(name).apiKeyUrl).toBeTruthy();
     }
     expect(find("Third-party platform")).toBeUndefined();
@@ -194,8 +190,9 @@ describe("kimiProviderPresets", () => {
           expect(config.support_efforts).toContain(config.default_effort);
       }
     }
-    expect(model("PackyCode", "claude-opus-5-5")).toMatchObject({
-      adaptive_thinking: true,
+    // Anthropic 协议的预设带 max_output_size；adaptive_thinking 来自 compat 标记，
+    // 现目录里已没有带该标记的预设，只验证透传字段本身。
+    expect(model("AiHubMix", "claude-opus-5-5")).toMatchObject({
       max_output_size: 128000,
     });
   });

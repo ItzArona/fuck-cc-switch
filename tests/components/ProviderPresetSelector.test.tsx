@@ -181,9 +181,9 @@ const tencentPartial: PresetEntry[] = [
 }));
 
 describe("preset helpers", () => {
-  it("groups presets from existing fields without touching category", () => {
+  it("groups presets from existing fields, nulling removed third-party ones", () => {
     expect(entries.map((entry) => presetGroup(entry.preset))).toEqual([
-      "thirdparty",
+      null,
       "login",
       "vendor",
       "vendor",
@@ -287,11 +287,7 @@ describe("preset families", () => {
       "enterprisePro|intl",
     ]);
     // 没写 planOrder 的保持文件顺序
-    expect(versionsOf("volcengine")).toEqual([
-      "agentPlan",
-      "codingPlan",
-      "payg",
-    ]);
+    expect(versionsOf("qianwen")).toEqual(["payg", "codingPlan", "tokenPlan"]);
   });
 
   it("lays out versions by plan × region: segments, a grid or a dropdown", () => {
@@ -320,18 +316,13 @@ describe("preset families", () => {
     expect(layoutOf(codexProviderPresets, "tencent")).toEqual({
       kind: "list",
     });
-    expect(layoutOf(claude, "volcengine")).toEqual({
+    expect(layoutOf(claude, "qianwen")).toEqual({
       kind: "single",
       dimension: "plan",
     });
     expect(layoutOf(claude, "zhipu")).toEqual({
       kind: "single",
       dimension: "region",
-    });
-    // 两维都没写：用域名区分
-    expect(layoutOf(claude, "sudocode")).toEqual({
-      kind: "single",
-      dimension: null,
     });
     expect(presetVersionLayout(tencentPartial)).toEqual({ kind: "list" });
   });
@@ -341,14 +332,14 @@ describe("preset families", () => {
       sectionPresetRows(getVisiblePresetRows(familyEntries, { query, t })).map(
         (section) => [section.group, section.items.map(({ row }) => row.key)],
       );
+    // 第三方平台预设（Gamma，聚合站）不再出现在任何分段里
     expect(sections("")).toEqual([
       ["login", ["alpha", "copilot"]],
       ["vendor", ["huoshan", "family:kimi", "zhipu"]],
-      ["thirdparty", ["gamma"]],
       ["cloud", ["bedrock"]],
       ["local", ["ollama-local"]],
     ]);
-    expect(sections("gamma")).toEqual([["thirdparty", ["gamma"]]]);
+    expect(sections("gamma")).toEqual([]);
   });
 
   it("has every family name and version label in all four locales", () => {
@@ -453,11 +444,13 @@ describe("ProviderPresetSelector", () => {
     render(<TwoSteps onPresetChange={onPresetChange} />);
 
     const host = await screen.findByTestId("host");
-    // 自定义配置固定第一行；其余按分类分段（账号登录 → 模型厂商 → 第三方平台 → 云服务商 → 本地），段内按名称
+    // 自定义配置固定第一行；第三方平台预设（Gamma）完全不出现在列表里；
+    // 其余按分类分段（账号登录 → 模型厂商 → 云服务商 → 本地），段内按名称
     const rows = within(host)
       .getAllByRole("button")
       .filter((button) => !button.hasAttribute("aria-pressed"));
     expect(rows[0]).toHaveTextContent("providerPreset.custom");
+    expect(within(host).queryByText("Gamma")).not.toBeInTheDocument();
     expect(
       within(host)
         .getAllByRole("heading")
@@ -465,7 +458,6 @@ describe("ProviderPresetSelector", () => {
     ).toEqual([
       "providerPreset.group.login",
       "providerPreset.group.vendor",
-      "providerPreset.group.thirdparty",
       "providerPreset.group.cloud",
       "providerPreset.group.local",
     ]);

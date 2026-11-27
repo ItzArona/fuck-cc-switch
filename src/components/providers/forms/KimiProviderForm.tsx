@@ -405,8 +405,6 @@ export function KimiProviderForm({
       presetCategoryLabels={{
         custom: t("providerPreset.custom"),
         cn_official: t("providerForm.categoryCnOfficial"),
-        third_party: t("providerPreset.group.thirdparty"),
-        aggregator: t("providerPreset.group.thirdparty"),
         cloud_provider: t("providerPreset.group.cloud"),
         local: t("providerPreset.group.local"),
       }}
@@ -535,7 +533,9 @@ export function KimiProviderForm({
                   onValueChange={(next) => {
                     const rename = (key: string) =>
                       key.startsWith(`${modelKeyPrefix}/`)
-                        ? `${next || "custom"}/${key.slice(modelKeyPrefix.length + 1)}`
+                        ? `${next || "custom"}/${key.slice(
+                            modelKeyPrefix.length + 1,
+                          )}`
                         : key;
                     const models = Object.fromEntries(
                       Object.entries(config.models).map(([key, model]) => [

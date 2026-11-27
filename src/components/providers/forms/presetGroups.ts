@@ -16,20 +16,14 @@ type Translate = (key: string) => unknown;
 
 /**
  * 添加供应商时左侧的分类（v7）：只在显示时按预设现有字段推算，不改 `category`
- * （很多行为依赖它）。
+ * （很多行为依赖它）。聚合站 / 中转站等第三方平台预设不返回分类（见 presetGroup），
+ * 因此不再出现在任何列表里。
  */
-export type PresetGroup =
-  | "login"
-  | "vendor"
-  | "thirdparty"
-  | "cloud"
-  | "local"
-  | "plugin";
+export type PresetGroup = "login" | "vendor" | "cloud" | "local" | "plugin";
 
 export const PRESET_GROUP_ORDER: PresetGroup[] = [
   "login",
   "vendor",
-  "thirdparty",
   "cloud",
   "local",
   "plugin",
@@ -42,7 +36,11 @@ type PresetFields = AnyPreset & {
   apiFormat?: string;
 };
 
-export function presetGroup(preset: AnyPreset): PresetGroup {
+/**
+ * 预设所属的左侧分类；第三方平台预设（聚合站 `aggregator`、中转站 `third_party`、
+ * 旧 `custom`）返回 null，调用方按 null 把它们从列表里过滤掉。
+ */
+export function presetGroup(preset: AnyPreset): PresetGroup | null {
   const p = preset as PresetFields;
   if (p.category === "official" || p.requiresOAuth || p.providerType) {
     return "login";
@@ -58,8 +56,14 @@ export function presetGroup(preset: AnyPreset): PresetGroup {
     case "omo-slim":
       return "plugin";
     default:
-      return "thirdparty";
+      // aggregator / third_party / custom：第三方平台预设，不再展示
+      return null;
   }
+}
+
+/** 会出现在预设列表里的预设（分类非 null） */
+export function presetListed(preset: AnyPreset): boolean {
+  return presetGroup(preset) !== null;
 }
 
 /** 网址的主机名（去掉 www.） */
@@ -361,12 +365,12 @@ export function matchPresetRow(
 // ─── 「全部」按分类分段 ──────────────────────────────────────────────────────
 
 /** 一行的分类：合成的行看第一个版本（同一家的版本分类一致） */
-export function presetRowGroup(row: PresetRowItem): PresetGroup {
+export function presetRowGroup(row: PresetRowItem): PresetGroup | null {
   return presetGroup(row.versions[0].preset);
 }
 
 /**
- * 「全部」按左侧分类分段（账号登录 → 模型厂商 → 第三方平台 → 云服务商 → 本地 → 插件配置），
+ * 「全部」按左侧分类分段（账号登录 → 模型厂商 → 云服务商 → 本地 → 插件配置），
  * 段内保持传入的顺序（已按名称排）；空段不出现。
  */
 export function sectionPresetRows<T extends { row: PresetRowItem }>(

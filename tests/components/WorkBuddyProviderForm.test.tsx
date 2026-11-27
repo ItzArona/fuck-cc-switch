@@ -530,10 +530,7 @@ describe("WorkBuddyProviderForm", () => {
     setProviders("workbuddy", {
       kimi: { id: "kimi", name: "My Kimi", settingsConfig: existing },
     });
-    setWorkBuddyModelOwners([
-      { id: "kimi-k3.1-pro", owner: "kimi" },
-      { id: "glm-5.3", owner: null },
-    ]);
+    setWorkBuddyModelOwners([{ id: "glm-5.3", owner: "kimi" }]);
     const client = createTestQueryClient();
     rtlRender(
       <QueryClientProvider client={client}>
@@ -550,7 +547,7 @@ describe("WorkBuddyProviderForm", () => {
     await waitFor(() =>
       expect(client.getQueryData(["workbuddy", "modelOwners"])).toBeDefined(),
     );
-    fireEvent.click(screen.getByText("OpenCode Go"));
+    fireEvent.click(screen.getByText("Zhipu GLM"));
 
     expect(
       await screen.findByText("workbuddy.form.presetModelsSkipped"),
@@ -558,13 +555,12 @@ describe("WorkBuddyProviderForm", () => {
     const ids = screen
       .getAllByLabelText("opencode.modelId")
       .map((input) => (input as HTMLInputElement).value);
-    expect(ids).not.toContain("kimi-k3.1-pro");
     expect(ids).not.toContain("glm-5.3");
     expect(ids).toContain("glm-5.3-flash");
     // 名称留空，占位提示写的是厂商标签
     expect(screen.getAllByLabelText("opencode.modelName")[0]).toHaveAttribute(
       "placeholder",
-      "OpenCode Go",
+      "Zhipu GLM",
     );
 
     fireEvent.change(screen.getByLabelText("API Key"), {

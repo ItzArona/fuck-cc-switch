@@ -183,7 +183,6 @@ describe("KimiProviderForm", () => {
 
   it.each([
     { group: "vendor", name: "Kimi" },
-    { group: "thirdparty", name: "88API" },
     { group: "cloud", name: "Microsoft Foundry" },
     { group: "local", name: "Ollama" },
     { group: "local", name: "LM Studio" },
@@ -432,7 +431,10 @@ describe("KimiProviderForm", () => {
     ],
     [
       "a global setting",
-      `default_model = "kimi-code/k3"\n${kimiConfigToToml(config as KimiProviderConfig, "managed:kimi-code")}`,
+      `default_model = "kimi-code/k3"\n${kimiConfigToToml(
+        config as KimiProviderConfig,
+        "managed:kimi-code",
+      )}`,
       "kimi.configTomlScope",
     ],
     [

@@ -2288,7 +2288,6 @@
       "all": "Tümü",
       "login": "Hesapta oturum açma",
       "vendor": "Model satıcıları",
-      "thirdparty": "Üçüncü taraf platformlar",
       "cloud": "Bulut sağlayıcıları",
       "local": "Yerel",
       "plugin": "Eklenti yapılandırmaları",
@@ -2298,7 +2297,6 @@
     "groupHint": {
       "login": "API anahtarı yok: mevcut bir hesapla oturum açın. Claude dışındaki her şey yönlendirmeden geçer.",
       "vendor": "Satıcıların kendi API'leri ve kodlama planları. Satıcının Çin sitesi, global sitesi ve planları aynı satırı paylaşıyor; Bir sonraki adımda sürümü seçin.",
-      "thirdparty": "Birçok modeli bir araya getiren veya resmi modellerin yeniden satışını yapan platformlar.",
       "cloud": "Bulut sağlayıcı hesabına sahip modelleri arayın.",
       "local": "Bu bilgisayarda çalışan çıkarım sunucuları. Önce sunucuyu başlatıp bir model indirin; anahtar yalnızca yer tutucudur.",
       "plugin": "OpenCode eklentileri için model atama yapılandırmaları.",

@@ -4464,6 +4464,7 @@
     "viewSessions": "Sitzungen ansehen",
     "configDirectory": "Konfigurationsverzeichnis",
     "installAndUpgrade": "Installieren und aktualisieren",
+    "showUninstalledApps": "Nicht installierte anzeigen",
     "hideFromSidebar": "In der Seitenleiste ausblenden",
     "providers": "Anbieter",
     "workspace": "Workspace",

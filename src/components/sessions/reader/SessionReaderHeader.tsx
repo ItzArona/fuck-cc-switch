@@ -13,7 +13,6 @@ import {
   Play,
   Search,
   SlidersHorizontal,
-  SquareTerminal,
   X,
   PanelRight,
   Download,
@@ -81,7 +80,6 @@ export interface SessionReaderHeaderProps {
   onCopy: (text: string, message: string) => void;
   onCopyMarkdown: () => void;
   onExportMarkdown: () => void;
-  onOpenTerminalSettings: () => void;
   onReload: () => void;
   onDelete: () => void;
 }
@@ -103,7 +101,6 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
   onCopy,
   onCopyMarkdown,
   onExportMarkdown,
-  onOpenTerminalSettings,
   onReload,
   onDelete,
 }: SessionReaderHeaderProps) {
@@ -132,7 +129,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
         : t("sessionManager.resumeCopiedNoLaunch", {
             defaultValue:
               "已复制恢复命令。这个平台暂不支持一键恢复，请在项目目录下粘贴到终端运行",
-          }),
+          })
     );
 
   let resume: ReactNode;
@@ -198,7 +195,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
                     buildCdResumeCommand(session.projectDir!, command),
                     t("sessionManager.cdResumeCopied", {
                       defaultValue: "已复制「进入目录并恢复」命令",
-                    }),
+                    })
                   )
                 }
               >
@@ -208,19 +205,6 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
                 })}
               </DropdownMenuItem>
             )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className={sessionMenuItemClass}
-              onSelect={onOpenTerminalSettings}
-            >
-              <SquareTerminal
-                className="h-3.5 w-3.5 text-fg-2"
-                strokeWidth={1.5}
-              />
-              {t("sessionManager.changeTerminal", {
-                defaultValue: "更换首选终端…",
-              })}
-            </DropdownMenuItem>
             {isCodex && (
               <p className="-mx-1 -mb-1 mt-1 border-t border-border px-3.5 pb-2.5 pt-2 text-caption text-fg-2">
                 {t("sessionManager.codexResumeNote", {
@@ -244,7 +228,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
         onClick={command ? copyResume : undefined}
         className={cn(
           "shrink-0 pe-3.5 ps-3",
-          !command && "cursor-not-allowed opacity-45 hover:bg-action",
+          !command && "cursor-not-allowed opacity-45 hover:bg-action"
         )}
       >
         {command || !launchTerminal ? (
@@ -314,7 +298,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
               session.sessionId,
               t("sessionManager.sessionIdCopied", {
                 defaultValue: "已复制会话 ID",
-              }),
+              })
             )
           }
         >
@@ -329,7 +313,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
               session.sourcePath,
               t("sessionManager.sourcePathCopied", {
                 defaultValue: "已复制源文件路径",
-              }),
+              })
             )
           }
         >
@@ -344,7 +328,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
         <DropdownMenuItem
           className={cn(
             sessionMenuItemClass,
-            deletable ? "text-danger-text" : "text-fg-3",
+            deletable ? "text-danger-text" : "text-fg-3"
           )}
           disabled={!deletable}
           onSelect={onDelete}
@@ -353,7 +337,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
         </DropdownMenuItem>
         {!deletable &&
           ["mcode", "dsh", "copilot", "workbuddy", "codebuddy"].includes(
-            session.providerId,
+            session.providerId
           ) && (
             <p className="px-2.5 pb-1.5 text-caption text-fg-2">
               {t(
@@ -361,7 +345,7 @@ export const SessionReaderHeader = memo(function SessionReaderHeader({
                   "sessionManager.mcodeDeleteHint",
                 {
                   defaultValue: "请在 MiniMax Code 中删除",
-                },
+                }
               )}
             </p>
           )}
@@ -515,7 +499,7 @@ function SessionUsageSummary({ session }: { session: SessionMeta }) {
   const rt = useReaderT();
   const { data } = useSessionUsageSummary(
     session.providerId,
-    session.sessionId,
+    session.sessionId
   );
   if (!data || data.totalRequests === 0) return null;
 
@@ -572,7 +556,7 @@ export const SessionReaderToolbar = memo(function SessionReaderToolbar({
   const rt = useReaderT();
   const { range, duration } = formatRange(
     session.createdAt,
-    session.lastActiveAt,
+    session.lastActiveAt
   );
   const toolCount = turnIndex.reduce((sum, item) => sum + item.stepCount, 0);
 
@@ -602,7 +586,7 @@ export const SessionReaderToolbar = memo(function SessionReaderToolbar({
                 className={cn(
                   readerIconButton,
                   "h-8 w-8 max-lg:hidden",
-                  outlineOpen && "bg-selected text-fg-1",
+                  outlineOpen && "bg-selected text-fg-1"
                 )}
               >
                 <PanelRight className="h-4 w-4" strokeWidth={1.5} />

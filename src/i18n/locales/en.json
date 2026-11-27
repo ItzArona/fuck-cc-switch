@@ -4464,6 +4464,7 @@
     "viewSessions": "View sessions",
     "configDirectory": "Config directory",
     "installAndUpgrade": "Install and upgrade",
+    "showUninstalledApps": "Show uninstalled items",
     "hideFromSidebar": "Hide from sidebar",
     "providers": "Providers",
     "workspace": "Workspace",

@@ -13,6 +13,7 @@ import { toast } from "@/lib/toast";
 import { invoke } from "@tauri-apps/api/core";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Check,
   ExternalLink,
   KeyRound,
   MoreHorizontal,
@@ -79,8 +80,9 @@ import {
   type View,
 } from "@/lib/navigation";
 import { Sidebar } from "@/components/shell/Sidebar";
-import { useUpdate } from "@/contexts/UpdateContext";
-import { AutoUpdatePrompt } from "@/components/AutoUpdatePrompt";
+import { useInstalledApps } from "@/hooks/useInstalledApps";
+import { cn } from "@/lib/utils";
+
 import { NewLayoutDialog } from "@/components/shell/NewLayoutDialog";
 import {
   AppPageHeader,
@@ -98,10 +100,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { OpenTerminalDialog } from "@/components/providers/OpenTerminalDialog";
 import { discardUnsavedChanges, hasUnsavedChanges } from "@/lib/unsavedChanges";
 import { RefreshAllQuotaButton } from "@/components/settings/auth/RefreshAllQuotaButton";
-import {
-  checkToolUpdatesInBackground,
-  useToolUpdatesAvailable,
-} from "@/components/apps/useToolManagement";
+
 import { EnvWarningBanner } from "@/components/env/EnvWarningBanner";
 import { SwitchModePanel } from "@/components/providers/mode/SwitchModePanel";
 import { proxyApi } from "@/lib/api/proxy";
@@ -145,57 +144,57 @@ const loadAddProviderDialog = () =>
 const AddProviderDialog = lazy(() =>
   loadAddProviderDialog().then((m) => ({
     default: m.AddProviderDialog,
-  })),
+  }))
 );
 const SettingsPage = lazy(() =>
   import("@/components/settings/SettingsPage").then((m) => ({
     default: m.SettingsPage,
-  })),
+  }))
 );
 const AuthCenterPanel = lazy(() =>
   import("@/components/settings/AuthCenterPanel").then((m) => ({
     default: m.AuthCenterPanel,
-  })),
+  }))
 );
 const AppsPage = lazy(() =>
-  import("@/components/apps/AppsPage").then((m) => ({ default: m.AppsPage })),
+  import("@/components/apps/AppsPage").then((m) => ({ default: m.AppsPage }))
 );
 const UsagePage = lazy(() =>
   import("@/components/usage/UsagePage").then((m) => ({
     default: m.UsagePage,
-  })),
+  }))
 );
 const SessionManagerPage = lazy(() =>
   import("@/components/sessions/SessionManagerPage").then((m) => ({
     default: m.SessionManagerPage,
-  })),
+  }))
 );
 const UsageScriptModal = lazy(() => import("@/components/UsageScriptModal"));
 const UnifiedMcpPanel = lazy(() => import("@/components/mcp/UnifiedMcpPanel"));
 const PromptPanel = lazy(() => import("@/components/prompts/PromptPanel"));
 const UnifiedSkillsPanel = lazy(
-  () => import("@/components/skills/UnifiedSkillsPanel"),
+  () => import("@/components/skills/UnifiedSkillsPanel")
 );
 const PluginsPage = lazy(() =>
   import("@/components/plugins/PluginsPage").then((m) => ({
     default: m.PluginsPage,
-  })),
+  }))
 );
 const WorkspaceFilesPanel = lazy(
-  () => import("@/components/workspace/WorkspaceFilesPanel"),
+  () => import("@/components/workspace/WorkspaceFilesPanel")
 );
 const EnvPanel = lazy(() => import("@/components/openclaw/EnvPanel"));
 const ToolsPanel = lazy(() => import("@/components/openclaw/ToolsPanel"));
 const AgentsDefaultsPanel = lazy(
-  () => import("@/components/openclaw/AgentsDefaultsPanel"),
+  () => import("@/components/openclaw/AgentsDefaultsPanel")
 );
 const HermesMemoryPanel = lazy(
-  () => import("@/components/hermes/HermesMemoryPanel"),
+  () => import("@/components/hermes/HermesMemoryPanel")
 );
 const HermesMemorySaveButton = lazy(() =>
   import("@/components/hermes/HermesMemoryPanel").then((m) => ({
     default: m.HermesMemorySaveButton,
-  })),
+  }))
 );
 
 function PageLoading() {
@@ -218,6 +217,8 @@ interface SyncStatusUpdatedPayload {
 
 type OpenClawConfigTab = "env" | "tools" | "agents";
 
+const SHOW_UNINSTALLED_KEY = "ccswitch:sidebar:showUninstalledApps";
+
 const getInitialApp = (): AppId => {
   const saved = localStorage.getItem(APP_STORAGE_KEY) as AppId | null;
   if (saved && APP_IDS.includes(saved)) {
@@ -229,20 +230,38 @@ const getInitialApp = (): AppId => {
 function App() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { hasUpdate } = useUpdate();
 
   const [activeApp, setActiveApp] = useState<AppId>(getInitialApp);
   const sharedFeatureApp = sharedFeatureAppOf(activeApp);
   const [currentView, setCurrentView] = useState<View>(readStoredView);
   const [settingsSection, setSettingsSection] =
     useState<SettingsSection>("general");
-  const [appConfigScrollTarget, setAppConfigScrollTarget] = useState<AppId>();
+  const installedApps = useInstalledApps();
+  const [showUninstalledApps, setShowUninstalledApps] = useState(() => {
+    try {
+      return localStorage.getItem(SHOW_UNINSTALLED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleShowUninstalledApps = () => {
+    setShowUninstalledApps((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SHOW_UNINSTALLED_KEY, next ? "1" : "0");
+      } catch {
+        // 存不下就只在本会话生效
+      }
+      return next;
+    });
+  };
+
   // 进设置前停留的页面：设置目录里的「← 返回」回到这里
   const settingsReturnViewRef = useRef<View>("providers");
   const [openclawConfigTab, setOpenclawConfigTab] =
     useState<OpenClawConfigTab>("env");
   const [promptsApp, setPromptsApp] = useState<AppId>(() =>
-    appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude",
+    appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude"
   );
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [hasOpenedAdd, setHasOpenedAdd] = useState(false);
@@ -266,7 +285,7 @@ function App() {
   const [formModeView, setFormModeView] = useState<AppMode>();
   const handleProviderModeViewChange = useCallback(
     (app: AppId, view: AppMode) => setProviderModeView({ app, view }),
-    [],
+    []
   );
   // 托盘里点了直连下需要路由的那家：打开应用页后弹「需要路由」对话框
   const [trayNeedsRoute, setTrayNeedsRoute] = useState<{
@@ -292,7 +311,7 @@ function App() {
       ...DEFAULT_VISIBLE_APPS,
       ...settingsData?.visibleApps,
     }),
-    [settingsData?.visibleApps],
+    [settingsData?.visibleApps]
   );
 
   const getFirstVisibleApp = (): AppId => {
@@ -319,17 +338,6 @@ function App() {
       }
     }
   }, [settingsData, visibleApps, activeApp, queryClient]);
-
-  // 「启动时检查应用更新」（默认关）：打开了才在后台查一次，查到新版本侧栏「应用」上出现圆点
-  const checkToolUpdatesOnStartup =
-    settingsData?.checkToolUpdatesOnStartup ?? false;
-  const toolUpdatesAvailable = useToolUpdatesAvailable();
-  const startupToolCheckDoneRef = useRef(false);
-  useEffect(() => {
-    if (!checkToolUpdatesOnStartup || startupToolCheckDoneRef.current) return;
-    startupToolCheckDoneRef.current = true;
-    void checkToolUpdatesInBackground();
-  }, [checkToolUpdatesOnStartup]);
 
   // 启动时没能接上路由 / 聚合、已退回直连的应用：在对应的应用页提示一次并给「重试」
   const [startupFailures, setStartupFailures] = useState<
@@ -361,7 +369,7 @@ function App() {
     action: "remove" | "delete";
   } | null>(null);
   const [terminalProvider, setTerminalProvider] = useState<Provider | null>(
-    null,
+    null
   );
   const [envConflicts, setEnvConflicts] = useState<EnvConflict[]>([]);
   const [showEnvBanner, setShowEnvBanner] = useState(false);
@@ -418,11 +426,11 @@ function App() {
     setAsDefaultModel,
   } = useProviderActions(
     activeApp,
-    isProxyRunning && isCurrentAppTakeoverActive,
+    isProxyRunning && isCurrentAppTakeoverActive
   );
   const handleEnablePiProvider = async (
     provider: Provider,
-    app: AppIdWith<"piFamily">,
+    app: AppIdWith<"piFamily">
   ) => {
     try {
       await providersApi.switch(provider.id, app);
@@ -430,14 +438,14 @@ function App() {
       await providersApi.updateTrayMenu().catch((error) => {
         console.error(
           "Failed to update tray menu after enabling Pi provider",
-          error,
+          error
         );
       });
       toast.success(
         t(`${app}.provider.enabled`, {
           defaultValue: "已在 Pi 中启用",
         }),
-        { closeButton: true },
+        { closeButton: true }
       );
     } catch (error) {
       const detail = extractErrorMessage(error);
@@ -449,7 +457,7 @@ function App() {
           description:
             translatePiProviderMutationError(detail, t) || detail || undefined,
           closeButton: true,
-        },
+        }
       );
     }
   };
@@ -458,7 +466,7 @@ function App() {
   // Copilot CLI 的自带模型卡同理：「添加」只写进 providers.json，默认模型在 copilot 里用 /model 选
   const handleAddNativeProvider = async (
     provider: Provider,
-    app: "kimi" | "copilot",
+    app: "kimi" | "copilot"
   ) => {
     try {
       await providersApi.addToLiveConfig(provider.id, app);
@@ -467,7 +475,7 @@ function App() {
         t("notifications.addFailed", {
           error: extractErrorMessage(error) || t("common.unknown"),
         }),
-        { closeButton: true },
+        { closeButton: true }
       );
       return;
     } finally {
@@ -475,7 +483,7 @@ function App() {
     }
     toast.success(
       t("notifications.addToConfigSuccess", { defaultValue: "已添加到配置" }),
-      { closeButton: true },
+      { closeButton: true }
     );
   };
 
@@ -490,7 +498,7 @@ function App() {
           t("omo.disableFailed", {
             defaultValue: "停用 OMO 失败: {{error}}",
             error: extractErrorMessage(error),
-          }),
+          })
         );
       },
     });
@@ -507,7 +515,7 @@ function App() {
           t("omo.disableFailed", {
             defaultValue: "停用 OMO 失败: {{error}}",
             error: extractErrorMessage(error),
-          }),
+          })
         );
       },
     });
@@ -549,7 +557,7 @@ function App() {
                   (query.state.data as SubscriptionQuota | undefined)
                     ?.success === false),
             });
-          },
+          }
         );
         if (!active) {
           off();
@@ -580,7 +588,7 @@ function App() {
   // 开启统一会话历史后的后台迁入跑完了：提示用户现在可以重启 Codex
   useTauriEvent<CodexUnifyMigrationFinished>(
     CODEX_UNIFY_MIGRATION_FINISHED_EVENT,
-    (payload) => showCodexUnifyMigrationFinished(payload, t),
+    (payload) => showCodexUnifyMigrationFinished(payload, t)
   );
 
   // 应用项目后刷新相关缓存（providers 由既有 provider-switched 监听承接；
@@ -609,9 +617,9 @@ function App() {
       toast.error(
         t("settings.webdavSync.autoSyncFailedToast", {
           error: statusPayload.error || t("common.unknown"),
-        }),
+        })
       );
-    },
+    }
   );
 
   useTauriEvent<SyncStatusUpdatedPayload | null | undefined>(
@@ -625,9 +633,9 @@ function App() {
       toast.error(
         t("settings.s3Sync.autoSyncFailedToast", {
           error: statusPayload.error || t("common.unknown"),
-        }),
+        })
       );
-    },
+    }
   );
 
   useTauriEvent<{ appType: string; providerName: string }>(
@@ -638,9 +646,9 @@ function App() {
           name: payload.providerName,
           defaultValue: `当前供应商 ${payload.providerName} 是官方供应商，建议切换到第三方供应商后再使用代理接管`,
         }),
-        { duration: 8000 },
+        { duration: 8000 }
       );
-    },
+    }
   );
 
   // Codex / Grok Build 跟随系统代理发请求：发往本地路由的请求被系统代理接走时客户端只看到
@@ -654,9 +662,9 @@ function App() {
           app,
           origin: payload.origin,
         }),
-        { duration: 15000 },
+        { duration: 15000 }
       );
-    },
+    }
   );
 
   useEffect(() => {
@@ -700,7 +708,7 @@ function App() {
         cursor.target.style.setProperty(
           "cursor",
           cursor.value,
-          cursor.priority,
+          cursor.priority
         );
       }
       cursor = undefined;
@@ -797,7 +805,7 @@ function App() {
           else unlisten();
         })
         .catch((error) =>
-          console.error("[App] Failed to listen for window resize", error),
+          console.error("[App] Failed to listen for window resize", error)
         );
     }
     void refresh();
@@ -828,7 +836,7 @@ function App() {
       } catch (error) {
         console.error(
           "[App] Failed to check environment conflicts on startup:",
-          error,
+          error
         );
       }
     };
@@ -843,7 +851,7 @@ function App() {
         if (migrated) {
           toast.success(
             t("migration.success", { defaultValue: "配置迁移成功" }),
-            { closeButton: true },
+            { closeButton: true }
           );
         }
       } catch (error) {
@@ -858,7 +866,7 @@ function App() {
     const checkSkillsMigration = async () => {
       try {
         const result = await invoke<{ count: number; error?: string } | null>(
-          "get_skills_migration_result",
+          "get_skills_migration_result"
         );
         if (result?.error) {
           toast.error(t("migration.skillsFailed"), {
@@ -900,10 +908,10 @@ function App() {
         if (conflicts.length > 0) {
           setEnvConflicts((prev) => {
             const existingKeys = new Set(
-              prev.map((c) => `${c.varName}:${c.sourcePath}`),
+              prev.map((c) => `${c.varName}:${c.sourcePath}`)
             );
             const newConflicts = conflicts.filter(
-              (c) => !existingKeys.has(`${c.varName}:${c.sourcePath}`),
+              (c) => !existingKeys.has(`${c.varName}:${c.sourcePath}`)
             );
             return [...prev, ...newConflicts];
           });
@@ -915,7 +923,7 @@ function App() {
       } catch (error) {
         console.error(
           "[App] Failed to check environment conflicts on app switch:",
-          error,
+          error
         );
       }
     };
@@ -952,18 +960,14 @@ function App() {
     return true;
   };
 
-  const openSettings = (
-    section: SettingsSection = "general",
-    appConfigTarget?: AppId,
-  ) => {
+  const openSettings = (section: SettingsSection = "general") => {
     if (managementBusyRef.current) return;
-    if (confirmLeave(() => openSettings(section, appConfigTarget))) return;
+    if (confirmLeave(() => openSettings(section))) return;
     closeProviderPanels();
     if (currentViewRef.current !== "settings") {
       settingsReturnViewRef.current = currentViewRef.current;
     }
     setSettingsSection(section);
-    setAppConfigScrollTarget(appConfigTarget);
     setCurrentView("settings");
   };
 
@@ -993,7 +997,7 @@ function App() {
     if (page === "prompts" && currentViewRef.current !== "prompts") {
       // 提示词页默认选中侧栏里最后选的那个应用
       setPromptsApp(
-        appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude",
+        appHas(sharedFeatureApp, "prompts") ? sharedFeatureApp : "claude"
       );
     }
     setCurrentView(page);
@@ -1027,11 +1031,6 @@ function App() {
 
   // 侧栏、⌘K 进用量统计看全部应用；只有应用页 ⋯ 进来时带应用筛选
   const openPageFromNav = (page: GlobalPage | "settings") => {
-    // 「设置」上的绿点说的是 CC Switch 有新版本，点进去直接到「关于」里的更新按钮
-    if (page === "settings" && hasUpdate) {
-      openSettings("about");
-      return;
-    }
     if (page === "usage") setUsageAppFilter("all");
     openPage(page);
   };
@@ -1090,7 +1089,7 @@ function App() {
 
   const [launchDashboardOpen, setLaunchDashboardOpen] = useState(false);
   const openHermesWebUI = useOpenHermesWebUI(() =>
-    setLaunchDashboardOpen(true),
+    setLaunchDashboardOpen(true)
   );
 
   const handleOpenWebsite = async (url: string) => {
@@ -1171,8 +1170,8 @@ function App() {
           (appHas(activeApp, "piFamily")
             ? translatePiProviderMutationError(detail, t)
             : activeApp === "kimi"
-              ? translateKimiProviderMutationError(detail, t)
-              : "") || detail;
+            ? translateKimiProviderMutationError(detail, t)
+            : "") || detail;
         // 默认模型可能在客户端里改过、页面还是旧的：失败了也重读，让「默认」和移除按钮跟上
         void refreshAdditiveLiveState(activeApp).catch(() => undefined);
         toast.error(t("notifications.removeFromConfigFailed"), {
@@ -1190,7 +1189,7 @@ function App() {
           : t("notifications.removeFromConfigSuccess", {
               defaultValue: "已从配置移除",
             }),
-        { closeButton: true },
+        { closeButton: true }
       );
     } else {
       try {
@@ -1204,7 +1203,7 @@ function App() {
 
   const generateUniqueProviderCopyKey = (
     originalKey: string,
-    existingKeys: string[],
+    existingKeys: string[]
   ): string => {
     const baseKey = `${originalKey}-copy`;
 
@@ -1233,20 +1232,20 @@ function App() {
       // Native V2 declarations name their package in `package`, not `npm`.
       const isNative = isNativeOpencodeConfig(
         JSON.stringify(provider.settingsConfig),
-        provider.meta?.opencodeConfigFormat,
+        provider.meta?.opencodeConfigFormat
       );
       if (
         !hasOpencodeDefinition(
           provider.settingsConfig,
-          isNative ? "package" : "npm",
+          isNative ? "package" : "npm"
         )
       ) {
         toast.error(
           t(
             isNative
               ? "opencode.duplicateRequiresNativeDefinition"
-              : "opencode.duplicateRequiresDefinition",
-          ),
+              : "opencode.duplicateRequiresDefinition"
+          )
         );
         return;
       }
@@ -1286,48 +1285,46 @@ function App() {
                 queryFn: () => providersApi.getOpenCodeLiveProviderIds(),
               })
             : activeApp === "openclaw"
-              ? await queryClient.ensureQueryData({
-                  queryKey: openclawKeys.liveProviderIds,
-                  queryFn: () => providersApi.getOpenClawLiveProviderIds(),
+            ? await queryClient.ensureQueryData({
+                queryKey: openclawKeys.liveProviderIds,
+                queryFn: () => providersApi.getOpenClawLiveProviderIds(),
+              })
+            : activeApp === "hermes"
+            ? await queryClient.ensureQueryData({
+                queryKey: hermesKeys.liveProviderIds,
+                queryFn: () => providersApi.getHermesLiveProviderIds(),
+              })
+            : activeApp === "zcode"
+            ? await queryClient.ensureQueryData({
+                queryKey: zcodeKeys.liveProviderIds,
+                queryFn: () => providersApi.getZCodeLiveProviderIds(),
+              })
+            : (
+                await queryClient.ensureQueryData({
+                  queryKey: [activeApp, "currentState"],
+                  queryFn: () =>
+                    piApi.getCurrentState(activeApp === "omp" ? "omp" : "pi"),
                 })
-              : activeApp === "hermes"
-                ? await queryClient.ensureQueryData({
-                    queryKey: hermesKeys.liveProviderIds,
-                    queryFn: () => providersApi.getHermesLiveProviderIds(),
-                  })
-                : activeApp === "zcode"
-                  ? await queryClient.ensureQueryData({
-                      queryKey: zcodeKeys.liveProviderIds,
-                      queryFn: () => providersApi.getZCodeLiveProviderIds(),
-                    })
-                  : (
-                      await queryClient.ensureQueryData({
-                        queryKey: [activeApp, "currentState"],
-                        queryFn: () =>
-                          piApi.getCurrentState(
-                            activeApp === "omp" ? "omp" : "pi",
-                          ),
-                      })
-                    ).enabledProviderIds;
+              ).enabledProviderIds;
       } catch (error) {
         console.error(
           "[App] Failed to load live provider IDs for duplication",
-          error,
+          error
         );
         const errorMessage = extractErrorMessage(error);
         toast.error(
           t("provider.duplicateLiveIdsLoadFailed", {
             defaultValue: "读取配置中的供应商标识失败，请先修复配置后再试",
-          }) + (errorMessage ? `: ${errorMessage}` : ""),
+          }) + (errorMessage ? `: ${errorMessage}` : "")
         );
         return;
       }
       const existingKeys = Array.from(
-        new Set([...Object.keys(providers), ...liveProviderIds]),
+        new Set([...Object.keys(providers), ...liveProviderIds])
       );
       duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
         provider.id,
-        existingKeys,
+        existingKeys
       );
       duplicatedProvider.addToLive = false;
     } else if (
@@ -1339,18 +1336,22 @@ function App() {
       // rejects a key that MCode itself owns.
       duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
         provider.id,
-        Object.keys(providers),
+        Object.keys(providers)
       );
       if (activeApp === "kimi") {
         const models = duplicatedProvider.settingsConfig.models ?? {};
         duplicatedProvider.settingsConfig.models = Object.fromEntries(
           Object.entries(models).map(([key, value]) => [
-            `${duplicatedProvider.providerKey}/${key.startsWith(`${provider.id}/`) ? key.slice(provider.id.length + 1) : key}`,
+            `${duplicatedProvider.providerKey}/${
+              key.startsWith(`${provider.id}/`)
+                ? key.slice(provider.id.length + 1)
+                : key
+            }`,
             {
               ...(value as Record<string, unknown>),
               provider: duplicatedProvider.providerKey,
             },
-          ]),
+          ])
         );
         duplicatedProvider.addToLive = false;
       }
@@ -1359,7 +1360,7 @@ function App() {
       // the same models would collide; keep it out of the file until edited.
       duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
         provider.id,
-        Object.keys(providers),
+        Object.keys(providers)
       );
       duplicatedProvider.addToLive = false;
     } else if (activeApp === "agy") {
@@ -1373,11 +1374,11 @@ function App() {
         const base =
           normalizeCopilotProviderId(provider.id).slice(
             0,
-            COPILOT_PROVIDER_ID_MAX - "-copy-999".length,
+            COPILOT_PROVIDER_ID_MAX - "-copy-999".length
           ) || "copilot";
         duplicatedProvider.providerKey = generateUniqueProviderCopyKey(
           base,
-          Object.keys(providers),
+          Object.keys(providers)
         );
       }
       duplicatedProvider.addToLive = false;
@@ -1389,7 +1390,7 @@ function App() {
           (p) =>
             p.sortIndex !== undefined &&
             p.sortIndex >= newSortIndex! &&
-            p.id !== provider.id,
+            p.id !== provider.id
         )
         .map((p) => ({
           id: p.id,
@@ -1404,7 +1405,7 @@ function App() {
           toast.error(
             t("provider.sortUpdateFailed", {
               defaultValue: "排序更新失败",
-            }),
+            })
           );
           return; // 如果排序更新失败，不继续添加
         }
@@ -1468,7 +1469,7 @@ function App() {
     } catch (error) {
       toast.error(
         t("settings.saveFailedGeneric", { defaultValue: "保存失败，请重试" }),
-        { description: extractErrorMessage(error) || undefined },
+        { description: extractErrorMessage(error) || undefined }
       );
     }
   };
@@ -1514,11 +1515,18 @@ function App() {
             {t("appPage.viewUsage")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={() => openSettings("appConfig", activeApp)}>
-          {t("appPage.configDirectory")}
-        </DropdownMenuItem>
+
         <DropdownMenuItem onSelect={() => openPage("apps")}>
           {t("appPage.installAndUpgrade")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={toggleShowUninstalledApps}>
+          <Check
+            className={cn(
+              "me-2 h-3.5 w-3.5",
+              !showUninstalledApps && "invisible"
+            )}
+          />
+          {t("appPage.showUninstalledApps")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -1535,10 +1543,10 @@ function App() {
     currentView === "workspace"
       ? t("appPage.workspace")
       : currentView === "openclawConfig"
-        ? t("appPage.openclawConfig")
-        : currentView === "hermesMemory"
-          ? t("appPage.memory")
-          : undefined;
+      ? t("appPage.openclawConfig")
+      : currentView === "hermesMemory"
+      ? t("appPage.memory")
+      : undefined;
 
   const renderAppPageHeader = () => (
     <AppPageHeader
@@ -1684,7 +1692,7 @@ function App() {
   const renderProviderList = () => {
     if (modeAppId) {
       const startupFailure = startupFailures.find(
-        (failure) => failure.appType === modeAppId,
+        (failure) => failure.appType === modeAppId
       );
       return (
         <SwitchModePanel
@@ -1705,7 +1713,7 @@ function App() {
           startupFailure={startupFailure}
           onDismissStartupFailure={() =>
             setStartupFailures((list) =>
-              list.filter((failure) => failure.appType !== modeAppId),
+              list.filter((failure) => failure.appType !== modeAppId)
             )
           }
           {...listCallbacks}
@@ -1730,8 +1738,8 @@ function App() {
               void (appHas(activeApp, "piFamily")
                 ? handleEnablePiProvider(provider, activeApp)
                 : activeApp === "kimi" || activeApp === "copilot"
-                  ? handleAddNativeProvider(provider, activeApp)
-                  : switchProvider(provider))
+                ? handleAddNativeProvider(provider, activeApp)
+                : switchProvider(provider))
             }
             onRemoveFromConfig={
               appHas(activeApp, "additive")
@@ -1749,8 +1757,8 @@ function App() {
                 ? (provider, modelId) =>
                     void setAsDefaultModel(provider, modelId)
                 : activeApp === "hermes" || activeApp === "kimi"
-                  ? (provider) => void switchProvider(provider)
-                  : undefined
+                ? (provider) => void switchProvider(provider)
+                : undefined
             }
           />
         </div>
@@ -1897,7 +1905,7 @@ function App() {
                 (app) =>
                   visibleApps[app] ||
                   (app === "claude" && visibleApps["claude-desktop"]) ||
-                  app === promptsApp,
+                  app === promptsApp
               )}
               onAppChange={setPromptsApp}
               onNavigationBlockedChange={setPromptNavigationBusy}
@@ -1911,7 +1919,6 @@ function App() {
             key={sharedFeatureApp}
             appId={sharedFeatureApp}
             fromApp={activeApp}
-            onOpenTerminalSettings={() => openSettings("general")}
           />
         );
       case "apps":
@@ -1926,7 +1933,6 @@ function App() {
       return (
         <SettingsPage
           section={settingsSection}
-          appConfigScrollTarget={appConfigScrollTarget}
           onImportSuccess={handleImportSuccess}
           onOpenApps={() => setCurrentView("apps")}
           onOpenApp={selectApp}
@@ -1949,13 +1955,11 @@ function App() {
           onSelectApp={selectApp}
           onSelectPage={openPageFromNav}
           onSelectSettingsSection={(section) => {
-            setAppConfigScrollTarget(undefined);
             setSettingsSection(section);
           }}
           onExitSettings={exitSettings}
-          appsUpdateAvailable={
-            checkToolUpdatesOnStartup && toolUpdatesAvailable
-          }
+          installedApps={installedApps}
+          showUninstalledApps={showUninstalledApps}
         />
         <main
           ref={mainScrollRef}
@@ -1980,7 +1984,7 @@ function App() {
                 } catch (error) {
                   console.error(
                     "[App] Failed to re-check conflicts after deletion:",
-                    error,
+                    error
                   );
                 }
               }}
@@ -1991,14 +1995,13 @@ function App() {
               currentView === "settings"
                 ? "settings"
                 : isAppPage(currentView)
-                  ? "app"
-                  : currentView
+                ? "app"
+                : currentView
             }
             className="flex min-h-0 flex-1 flex-col"
           >
             <Suspense fallback={<PageLoading />}>{renderContent()}</Suspense>
           </div>
-          <AutoUpdatePrompt />
         </main>
       </div>
 

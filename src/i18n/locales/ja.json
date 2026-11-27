@@ -4464,6 +4464,7 @@
     "viewSessions": "セッションを見る",
     "configDirectory": "設定ディレクトリ",
     "installAndUpgrade": "インストールとアップグレード",
+    "showUninstalledApps": "未インストール項目を表示",
     "hideFromSidebar": "サイドバーから隠す",
     "providers": "プロバイダー",
     "workspace": "ワークスペース",

@@ -1,38 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
-import type {
-  ResolvedDirectories,
-  SettingsFormState,
-} from "@/hooks/useSettings";
+import type { SettingsFormState } from "@/hooks/useSettings";
 import type { Settings } from "@/types";
-import { Button } from "@/components/ui/button";
-import { DirectoryInput } from "@/components/settings/DirectorySettings";
-import {
-  DIRECTORY_APP,
-  DIRECTORY_APPS,
-  type DirectoryAppId,
-  sanitizeDir,
-} from "@/config/directoryApps";
 import { CodexAuthSettings } from "@/components/settings/CodexAuthSettings";
 import { CopilotVscodeSettings } from "@/components/settings/CopilotVscodeSettings";
 import { APP_DISPLAY_NAME, AppGlyph } from "@/components/shell/AppGlyph";
 import {
   SettingsBlock,
   SettingsCard,
-  SettingsRow,
   SettingsSwitchRow,
 } from "@/components/settings/SettingsLayout";
 
 interface AppConfigSectionProps {
   settings: SettingsFormState;
   savedSettings?: Settings;
-  resolvedDirs: ResolvedDirectories;
   isSaving: boolean;
   onAutoSave: (updates: Partial<SettingsFormState>) => Promise<boolean>;
-  onDirectoryChange: (app: DirectoryAppId, value?: string) => void;
-  onBrowseDirectory: (app: DirectoryAppId) => Promise<void>;
-  onResetDirectory: (app: DirectoryAppId) => Promise<void>;
-  onSaveDirectories: () => Promise<void>;
 }
 
 /**
@@ -42,55 +24,12 @@ interface AppConfigSectionProps {
 export function AppConfigSection({
   settings,
   savedSettings,
-  resolvedDirs,
   isSaving,
   onAutoSave,
-  onDirectoryChange,
-  onBrowseDirectory,
-  onResetDirectory,
-  onSaveDirectories,
 }: AppConfigSectionProps) {
   const { t } = useTranslation();
 
-  const isDirty = (app: DirectoryAppId) => {
-    const { field } = DIRECTORY_APP[app];
-    return sanitizeDir(settings[field]) !== sanitizeDir(savedSettings?.[field]);
-  };
-
-  const directoryRow = (app: DirectoryAppId) => (
-    <SettingsRow
-      label={t("settings.appConfig.configDir")}
-      help={{
-        title: t("settings.appConfig.configDir"),
-        body: t("settings.configDirectoryDescription"),
-      }}
-    >
-      <DirectoryInput
-        label=""
-        value={settings[DIRECTORY_APP[app].field]}
-        resolvedValue={resolvedDirs[app]}
-        placeholder={t(DIRECTORY_APP[app].placeholderKey)}
-        onChange={(value) => onDirectoryChange(app, value)}
-        onBrowse={() => onBrowseDirectory(app)}
-        onReset={() => onResetDirectory(app)}
-      />
-    </SettingsRow>
-  );
-
-  const saveButton = (app: DirectoryAppId) =>
-    isDirty(app) ? (
-      <Button
-        variant="solid"
-        size="compact"
-        disabled={isSaving}
-        onClick={() => void onSaveDirectories()}
-      >
-        {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-        {t("common.save")}
-      </Button>
-    ) : null;
-
-  const blockTitle = (app: DirectoryAppId) => (
+  const blockTitle = (app: "claude" | "codex") => (
     <span className="flex items-center gap-2">
       <AppGlyph app={app} size={16} badgeClassName="bg-app" />
       {APP_DISPLAY_NAME[app]}
@@ -99,13 +38,12 @@ export function AppConfigSection({
 
   return (
     <>
-      {DIRECTORY_APPS.map(({ app }) => (
+      {(["claude", "codex"] as const).map((app) => (
         <SettingsBlock
           key={app}
           id={`app-config-${app}`}
           className="rounded-panel"
           title={blockTitle(app)}
-          actions={saveButton(app)}
         >
           <SettingsCard>
             {app === "claude" && (
@@ -115,7 +53,7 @@ export function AppConfigSection({
                   help={{
                     title: t("settings.enableClaudePluginIntegration"),
                     body: t(
-                      "settings.enableClaudePluginIntegrationDescription",
+                      "settings.enableClaudePluginIntegrationDescription"
                     ),
                   }}
                   checked={!!settings.enableClaudePluginIntegration}
@@ -143,7 +81,6 @@ export function AppConfigSection({
                 codexConfigDir={savedSettings?.codexConfigDir}
               />
             )}
-            {directoryRow(app)}
           </SettingsCard>
         </SettingsBlock>
       ))}

@@ -28,7 +28,7 @@ import { orderAppIds } from "@/config/appConfig";
 import type { GlobalPage, SettingsSection, View } from "@/lib/navigation";
 import { isAppPage } from "@/lib/navigation";
 import { SkillsIcon } from "@/components/BrandIcons";
-import { useUpdate } from "@/contexts/UpdateContext";
+
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
 import { useMoneyFormat } from "@/hooks/useMoneyFormat";
 import { useSettingsQuery } from "@/lib/query";
@@ -61,8 +61,10 @@ interface SidebarProps {
   onSelectPage: (page: GlobalPage | "settings") => void;
   onSelectSettingsSection: (section: SettingsSection) => void;
   onExitSettings: () => void;
-  /** 打开了「启动时检查应用更新」并且查到了新版本 */
-  appsUpdateAvailable?: boolean;
+  /** 本机已安装的应用；null 表示还在探测，此时先按原可见列表渲染 */
+  installedApps?: Set<AppId> | null;
+  /** 允许显示未安装的可见应用（默认隐藏） */
+  showUninstalledApps?: boolean;
 }
 
 type DirectoryProps = SidebarProps & { collapsed: boolean };
@@ -85,7 +87,7 @@ export function Sidebar(props: SidebarProps) {
       ref={navRef}
       aria-label={t("nav.mainLabel")}
       className={cn(
-        "relative flex h-full shrink-0 flex-col overflow-hidden whitespace-nowrap border-e border-border bg-sidebar text-body text-fg-1",
+        "relative flex h-full shrink-0 flex-col overflow-hidden whitespace-nowrap border-e border-border bg-sidebar text-body text-fg-1"
       )}
       style={{ width }}
     >
@@ -181,7 +183,7 @@ function SidebarTopBar({
     <div
       className={cn(
         "flex h-11 shrink-0 items-center gap-0.5 px-2",
-        collapsed ? "justify-center" : "justify-end",
+        collapsed ? "justify-center" : "justify-end"
       )}
       {...DRAG_REGION_ATTR}
       style={DRAG_REGION_STYLE as React.CSSProperties}
@@ -215,12 +217,12 @@ function MainDirectory({
   visibleApps,
   onSelectApp,
   onSelectPage,
-  appsUpdateAvailable = false,
+  installedApps,
+  showUninstalledApps = false,
 }: DirectoryProps) {
   const { t, i18n } = useTranslation();
   const { moneyShort } = useMoneyFormat();
   const { data: settings } = useSettingsQuery();
-  const { hasUpdate } = useUpdate();
   const {
     appStatus,
     todayCost,
@@ -231,7 +233,9 @@ function MainDirectory({
   } = useSidebarStatus();
   // 顺序跟应用页拖出来的一致
   const apps = orderAppIds(settings?.appOrder).filter(
-    (app) => visibleApps[app],
+    (app) =>
+      visibleApps[app] &&
+      (showUninstalledApps || !installedApps || installedApps.has(app))
   );
   const onAppPage = isAppPage(view);
 
@@ -303,7 +307,7 @@ function MainDirectory({
         className={cn(
           "flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-2 pt-0.5",
           // 图标轨只有 72 宽，放不下滚动条
-          collapsed && "no-scrollbar",
+          collapsed && "no-scrollbar"
         )}
       >
         <div
@@ -327,7 +331,7 @@ function MainDirectory({
       <div
         className={cn(
           "h-px shrink-0 bg-border",
-          collapsed ? "mx-auto my-1.5 w-rail-item" : "mx-4 mb-1.5 mt-0.5",
+          collapsed ? "mx-auto my-1.5 w-rail-item" : "mx-4 mb-1.5 mt-0.5"
         )}
       />
 
@@ -351,7 +355,7 @@ function MainDirectory({
       <div
         className={cn(
           "my-1.5 h-px shrink-0 bg-border",
-          collapsed ? "mx-auto w-rail-item" : "mx-4",
+          collapsed ? "mx-auto w-rail-item" : "mx-4"
         )}
       />
 
@@ -359,7 +363,7 @@ function MainDirectory({
         className={cn(
           "flex shrink-0 pb-2",
           // 收起时竖排，和上面全局项一样无间隙
-          collapsed ? "flex-col" : "gap-1 px-2",
+          collapsed ? "flex-col" : "gap-1 px-2"
         )}
       >
         <NavItem
@@ -368,10 +372,7 @@ function MainDirectory({
           selected={view === "apps"}
           icon={LayoutGrid}
           label={t("nav.apps")}
-          title={
-            appsUpdateAvailable ? t("nav.appsHasUpdate") : t("nav.appsTitle")
-          }
-          dot={appsUpdateAvailable}
+          title={t("nav.appsTitle")}
           onClick={() => onSelectPage("apps")}
         />
         <NavItem
@@ -380,9 +381,7 @@ function MainDirectory({
           selected={false}
           icon={Settings}
           label={t("nav.settings")}
-          title={hasUpdate ? t("nav.settingsHasUpdate") : t("nav.settings")}
-          dot={hasUpdate}
-          dotTone="success"
+          title={t("nav.settings")}
           onClick={() => onSelectPage("settings")}
         />
       </div>
@@ -392,7 +391,7 @@ function MainDirectory({
 
 function modeTag(
   status: AppNavStatus,
-  t: (key: string) => string,
+  t: (key: string) => string
 ): { label: string; className: string } | null {
   if (status.mode === "route") {
     return {
@@ -429,23 +428,23 @@ function AppNavItem({
     status.mode === "route"
       ? t("nav.mode.route")
       : status.mode === "stack"
-        ? t("nav.mode.stack")
-        : null;
+      ? t("nav.mode.stack")
+      : null;
   const tip = status.alert
     ? `${name} · ${t("nav.needsAttention")}`
     : modeName
-      ? `${name} · ${modeName}`
-      : name;
+    ? `${name} · ${modeName}`
+    : name;
   const badgeBg = selected ? "bg-selected" : "bg-sidebar";
 
   if (collapsed) {
     const marker = status.alert
       ? { className: "bg-danger text-action-fg", icon: AlertGlyph }
       : status.mode === "stack"
-        ? { className: "bg-stack-solid text-stack-on", icon: Layers }
-        : status.mode === "route"
-          ? { className: "bg-route-solid text-route-on", icon: Route }
-          : null;
+      ? { className: "bg-stack-solid text-stack-on", icon: Layers }
+      : status.mode === "route"
+      ? { className: "bg-route-solid text-route-on", icon: Route }
+      : null;
     return (
       <HoverTip content={tip} side="right" disableHoverableContent>
         <button
@@ -455,7 +454,7 @@ function AppNavItem({
           aria-current={selected ? "page" : undefined}
           className={cn(
             "mx-auto flex h-8 w-rail-item shrink-0 items-center justify-center rounded-control transition-colors hover:bg-subtle",
-            selected && "bg-selected hover:bg-selected",
+            selected && "bg-selected hover:bg-selected"
           )}
         >
           <span className="relative flex">
@@ -466,7 +465,7 @@ function AppNavItem({
                 className={cn(
                   "absolute -end-[7px] -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2",
                   selected ? "border-selected" : "border-sidebar",
-                  marker.className,
+                  marker.className
                 )}
               >
                 <marker.icon className="h-2 w-2" strokeWidth={3} />
@@ -485,7 +484,7 @@ function AppNavItem({
       aria-current={selected ? "page" : undefined}
       className={cn(
         "mx-2 flex h-nav-row w-[184px] shrink-0 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-subtle",
-        selected && "bg-selected font-medium hover:bg-selected",
+        selected && "bg-selected font-medium hover:bg-selected"
       )}
     >
       <AppGlyph app={app} size={16} badgeClassName={badgeBg} />
@@ -503,7 +502,7 @@ function AppNavItem({
           <span
             className={cn(
               "h-[18px] whitespace-nowrap rounded-full px-1.5 text-badge leading-[18px]",
-              tag.className,
+              tag.className
             )}
           >
             {tag.label}
@@ -585,7 +584,7 @@ function NavItem({
           className={cn(
             "absolute -end-1 -top-[3px] h-2.5 w-2.5 rounded-full border-2",
             dotFill,
-            ring,
+            ring
           )}
         />
       )}
@@ -593,7 +592,7 @@ function NavItem({
         <span
           className={cn(
             "absolute -end-[7px] -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 bg-danger text-action-fg",
-            ring,
+            ring
           )}
         >
           <AlertGlyph className="h-2 w-2" />
@@ -616,7 +615,7 @@ function NavItem({
           aria-current={selected ? "page" : undefined}
           className={cn(
             "mx-auto flex h-8 w-rail-item shrink-0 items-center justify-center rounded-control transition-colors hover:bg-subtle",
-            selected && "bg-selected hover:bg-selected",
+            selected && "bg-selected hover:bg-selected"
           )}
         >
           {glyph(20)}
@@ -631,8 +630,8 @@ function NavItem({
     title && title !== label
       ? title
       : trailingLabel
-        ? accessibleName
-        : undefined;
+      ? accessibleName
+      : undefined;
   return (
     <HoverTip
       content={hoverContent}
@@ -648,7 +647,7 @@ function NavItem({
           "flex h-nav-row shrink-0 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-subtle",
           // 底栏两项按各自文字分宽度：「Apps」这类短词不必占满一半，长词（Optionen、Настройки）才放得下
           compact ? "min-w-0 flex-auto shrink" : "mx-2 w-[184px]",
-          selected && "bg-selected font-medium hover:bg-selected",
+          selected && "bg-selected font-medium hover:bg-selected"
         )}
       >
         {glyph(18)}
@@ -712,7 +711,6 @@ function SettingsDirectory({
   onExitSettings,
 }: DirectoryProps) {
   const { t } = useTranslation();
-  const { hasUpdate } = useUpdate();
   const { data: version } = useQuery({
     queryKey: ["app-version"],
     queryFn: () => getVersion(),
@@ -756,14 +754,6 @@ function SettingsDirectory({
             selected={settingsSection === section}
             icon={icon}
             label={t(`settings.sections.${section}`)}
-            dot={section === "about" && hasUpdate}
-            dotTone="success"
-            endDot
-            title={
-              section === "about" && hasUpdate
-                ? t("nav.settingsHasUpdate")
-                : undefined
-            }
             onClick={() => onSelectSettingsSection(section)}
           />
         ))}

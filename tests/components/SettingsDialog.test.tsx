@@ -419,7 +419,6 @@ describe("SettingsPage", () => {
     const startNavigation = () => {
       const view = renderSettingsPage({
         section: "appConfig",
-        appConfigScrollTarget: "pi",
       });
       const container =
         view.container.querySelector<HTMLDivElement>("#main-content")!;

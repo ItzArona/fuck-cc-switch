@@ -4393,6 +4393,7 @@
     "viewSessions": "Oturumları görüntüle",
     "configDirectory": "Yapılandırma dizini",
     "installAndUpgrade": "Yükleme ve yükseltme",
+    "showUninstalledApps": "Yüklü olmayan öğeleri göster",
     "hideFromSidebar": "Kenar çubuğundan gizle",
     "providers": "Sağlayıcılar",
     "workspace": "Çalışma alanı",

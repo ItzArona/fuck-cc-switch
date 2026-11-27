@@ -4464,6 +4464,7 @@
     "viewSessions": "查看会话",
     "configDirectory": "配置目录",
     "installAndUpgrade": "安装与升级",
+    "showUninstalledApps": "显示未安装项",
     "hideFromSidebar": "在侧栏隐藏",
     "providers": "供应商",
     "workspace": "工作区",

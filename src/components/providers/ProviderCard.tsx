@@ -64,11 +64,6 @@ import {
   XaiAccountSubtitle,
 } from "./ProviderCardAccountLines";
 import { ProviderCardActions } from "./ProviderCardActions";
-import {
-  terminalAvailable,
-  terminalIsIsolated,
-  terminalNeedsRoute,
-} from "./OpenTerminalDialog";
 import type { CardChip, CardPresentation, CardTone } from "./presentation";
 import { appHas } from "@/config/appSpecs";
 
@@ -93,7 +88,6 @@ interface ProviderCardProps {
   onOpenWebsite: (url: string) => void;
   onDuplicate?: (provider: Provider) => void;
   onTest?: (provider: Provider) => void;
-  onOpenTerminal?: (provider: Provider) => void;
   isTesting?: boolean;
   dragHandleProps?: DragHandleProps;
 }
@@ -122,7 +116,7 @@ export function CardChipBadge({ chip }: { chip: CardChip }) {
       className={cn(
         "inline-flex h-[18px] shrink-0 items-center whitespace-nowrap rounded-full px-1.5 text-badge",
         CHIP_CLASS[chip.tone],
-        chip.title && "cursor-help",
+        chip.title && "cursor-help"
       )}
     >
       {chip.label}
@@ -142,8 +136,8 @@ function HealthChip({
     consecutiveFailures === 0
       ? { key: "health", label: t("health.operational"), tone: "success" }
       : isHealthy !== false
-        ? { key: "health", label: t("health.degraded"), tone: "warning" }
-        : { key: "health", label: t("health.circuitOpen"), tone: "danger" };
+      ? { key: "health", label: t("health.degraded"), tone: "warning" }
+      : { key: "health", label: t("health.circuitOpen"), tone: "danger" };
   return <CardChipBadge chip={chip} />;
 }
 
@@ -191,7 +185,7 @@ function extractCopilotSummary(provider: Provider): string | null {
     return copilotEnvOf(provider.settingsConfig).COPILOT_MODEL?.trim() || null;
   }
   const { provider: node, models } = copilotByokConfigOf(
-    provider.settingsConfig,
+    provider.settingsConfig
   );
   const ids = models.map((model) => model.id.trim()).filter(Boolean);
   const model = ids.length > 1 ? `${ids[0]} +${ids.length - 1}` : ids[0];
@@ -234,7 +228,6 @@ export function ProviderCard({
   onOpenWebsite,
   onDuplicate,
   onTest,
-  onOpenTerminal,
   isTesting,
   dragHandleProps,
 }: ProviderCardProps) {
@@ -247,7 +240,7 @@ export function ProviderCard({
       : provider.meta?.providerType === PROVIDER_TYPES.CODEX_OAUTH;
   const managedCodexAccountId = resolveManagedAccountId(
     provider.meta,
-    "codex_oauth",
+    "codex_oauth"
   )?.trim();
   // CodeBuddy 官方登录卡：第二行写绑定的账号，右侧写这个号的套餐积分
   const isCodebuddyOfficial =
@@ -260,7 +253,7 @@ export function ProviderCard({
   const { data: health } = useProviderHealth(
     provider.id,
     appId,
-    Boolean(presentation.showHealth) && appHas(appId, "localProxy"),
+    Boolean(presentation.showHealth) && appHas(appId, "localProxy")
   );
 
   const fallbackUrlText = t("provider.notConfigured", {
@@ -276,9 +269,9 @@ export function ProviderCard({
       appId === "agy"
         ? extractAgyModel(provider)
         : appId === "copilot"
-          ? extractCopilotSummary(provider)
-          : null,
-    [appId, provider],
+        ? extractCopilotSummary(provider)
+        : null,
+    [appId, provider]
   );
 
   const isClickableUrl = useMemo(() => {
@@ -303,7 +296,7 @@ export function ProviderCard({
     appId === "grokbuild" && isOfficial
       ? resolveManagedAccountId(
           provider.meta,
-          PROVIDER_TYPES.XAI_OAUTH,
+          PROVIDER_TYPES.XAI_OAUTH
         )?.trim() || null
       : null;
   // 绑了账号的官方卡（Codex / Claude / Grok）默认查额度，和 Kimi、agy 的账号卡一样（同托盘）
@@ -326,13 +319,13 @@ export function ProviderCard({
     !claudeBoundAccountId &&
     officialSubscriptionEnabled;
   const { data: claudeDefaultPlan } = useClaudeDefaultPlan(
-    showClaudeDefaultPlan,
+    showClaudeDefaultPlan
   );
   const claudeDefaultPlanLabel = showClaudeDefaultPlan
     ? claudePlanLabel(
         t,
         claudeDefaultPlan?.subscriptionType,
-        claudeDefaultPlan?.rateLimitTier,
+        claudeDefaultPlan?.rateLimitTier
       )
     : null;
 
@@ -352,7 +345,7 @@ export function ProviderCard({
   const copilotAccountId = isCopilot
     ? resolveManagedAccountId(
         provider.meta,
-        PROVIDER_TYPES.GITHUB_COPILOT,
+        PROVIDER_TYPES.GITHUB_COPILOT
       )?.trim() || undefined
     : undefined;
   // xAI OAuth (SuperGrok 反代)：额度经自管 OAuth token 自动显示，副标题同 Copilot / Codex OAuth 写账号
@@ -363,7 +356,7 @@ export function ProviderCard({
   const xaiAccountId = isXaiOauthProvider
     ? resolveManagedAccountId(
         provider.meta,
-        PROVIDER_TYPES.XAI_OAUTH,
+        PROVIDER_TYPES.XAI_OAUTH
       )?.trim() || undefined
     : undefined;
   // 支持 agy 切号的平台上，Antigravity 官方卡查询所绑定账号的额度与在用状态（由条件挂载的子组件订阅缓存）。
@@ -382,37 +375,33 @@ export function ProviderCard({
           "default",
       ]
     : isCodexOauth
-      ? !isBoundCodexOfficial || usageEnabled
-        ? [
-            "codex_oauth",
-            "quota",
-            resolveManagedAccountId(
-              provider.meta,
-              PROVIDER_TYPES.CODEX_OAUTH,
-            ) ?? "default",
-          ]
-        : null
-      : isXaiOauth
-        ? !grokBoundAccountId || usageEnabled
-          ? [
-              "xai_oauth",
-              "quota",
-              resolveManagedAccountId(
-                provider.meta,
-                PROVIDER_TYPES.XAI_OAUTH,
-              ) ?? "default",
-            ]
-          : null
-        : appId === "kimi" && isOfficial
-          ? ["kimi_oauth", "quota", provider.id]
-          : isOfficial && officialSubscriptionEnabled && appId !== "claude"
-            ? agyBoundAccountId
-              ? ["agy_oauth", "quota", agyBoundAccountId]
-              : subscriptionKeys.quota(appId)
-            : null;
+    ? !isBoundCodexOfficial || usageEnabled
+      ? [
+          "codex_oauth",
+          "quota",
+          resolveManagedAccountId(provider.meta, PROVIDER_TYPES.CODEX_OAUTH) ??
+            "default",
+        ]
+      : null
+    : isXaiOauth
+    ? !grokBoundAccountId || usageEnabled
+      ? [
+          "xai_oauth",
+          "quota",
+          resolveManagedAccountId(provider.meta, PROVIDER_TYPES.XAI_OAUTH) ??
+            "default",
+        ]
+      : null
+    : appId === "kimi" && isOfficial
+    ? ["kimi_oauth", "quota", provider.id]
+    : isOfficial && officialSubscriptionEnabled && appId !== "claude"
+    ? agyBoundAccountId
+      ? ["agy_oauth", "quota", agyBoundAccountId]
+      : subscriptionKeys.quota(appId)
+    : null;
   const quotaPlan = useQuotaPlan(
     quotaPlanKey,
-    isCopilot ? copilotPlan : undefined,
+    isCopilot ? copilotPlan : undefined
   );
   const subtitlePlan = claudeDefaultPlanLabel ?? quotaPlan;
   const planSuffix = (className = "-ms-1") =>
@@ -469,7 +458,7 @@ export function ProviderCard({
             "inline-flex min-w-0 items-center overflow-hidden text-start",
             isClickableUrl
               ? "cursor-pointer decoration-border-strong underline-offset-[3px] hover:underline"
-              : "cursor-default",
+              : "cursor-default"
           )}
           title={displayUrl}
           disabled={!isClickableUrl}
@@ -486,7 +475,7 @@ export function ProviderCard({
           "mt-0.5 inline-flex max-w-full items-center overflow-hidden text-start text-caption text-fg-2",
           isClickableUrl
             ? "cursor-pointer decoration-border-strong underline-offset-[3px] hover:underline"
-            : "cursor-default",
+            : "cursor-default"
         )}
         title={displayUrl}
         disabled={!isClickableUrl}
@@ -523,7 +512,7 @@ export function ProviderCard({
         presentation.tone
           ? TONE_CLASS[presentation.tone]
           : "border-border bg-surface hover:border-border-strong hover:shadow-v7-sm",
-        dragHandleProps?.isDragging && "cursor-grabbing shadow-v7-md",
+        dragHandleProps?.isDragging && "cursor-grabbing shadow-v7-md"
       )}
     >
       <div className="flex min-h-card items-center gap-3 py-card-y pe-3 ps-2">
@@ -532,7 +521,7 @@ export function ProviderCard({
             type="button"
             className={cn(
               "flex h-6 w-4 shrink-0 cursor-grab items-center justify-center text-fg-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing",
-              dragHandleProps.isDragging && "cursor-grabbing opacity-100",
+              dragHandleProps.isDragging && "cursor-grabbing opacity-100"
             )}
             aria-label={t("provider.dragHandle")}
             {...dragHandleProps.attributes}
@@ -552,7 +541,7 @@ export function ProviderCard({
             // 不再垫白底：单色 / 近黑笔画的图标跟随文字色（ProviderIcon 里换成 currentColor），
             // 自带底色的 tile 图标铺满整框
             "bg-transparent text-fg-1",
-            presentation.dim && "opacity-60",
+            presentation.dim && "opacity-60"
           )}
           fallbackClassName="bg-transparent text-fg-2"
         />
@@ -562,7 +551,7 @@ export function ProviderCard({
             <h3
               className={cn(
                 "m-0 min-w-0 truncate text-strong",
-                presentation.dim ? "text-fg-2" : "text-fg-1",
+                presentation.dim ? "text-fg-2" : "text-fg-1"
               )}
               title={provider.name}
             >
@@ -668,7 +657,7 @@ export function ProviderCard({
                     isCurrent={isCurrent}
                     autoQueryInterval={
                       isBoundCodexOfficial
-                        ? (provider.meta?.usage_script?.autoQueryInterval ?? 5)
+                        ? provider.meta?.usage_script?.autoQueryInterval ?? 5
                         : undefined
                     }
                   />
@@ -681,7 +670,7 @@ export function ProviderCard({
                     isCurrent={isCurrent}
                     autoQueryInterval={
                       grokBoundAccountId
-                        ? (provider.meta?.usage_script?.autoQueryInterval ?? 5)
+                        ? provider.meta?.usage_script?.autoQueryInterval ?? 5
                         : undefined
                     }
                   />
@@ -798,22 +787,6 @@ export function ProviderCard({
               (isXaiOauth && !grokBoundAccountId)
                 ? undefined
                 : () => onConfigureUsage(provider)
-            }
-            onOpenTerminal={
-              onOpenTerminal && terminalAvailable(provider, appId, isCurrent)
-                ? () => onOpenTerminal(provider)
-                : undefined
-            }
-            openTerminalIsolated={terminalIsIsolated(provider, appId)}
-            openTerminalDisabledReason={
-              terminalNeedsRoute(provider, appId)
-                ? t("provider.openTerminalNeedsRoute")
-                : // Copilot 自带模型卡要先写进 providers.json，终端才能用 --model 选到它
-                  appId === "copilot" &&
-                    !isOfficial &&
-                    provider.meta?.liveConfigManaged !== true
-                  ? t("copilot.terminalNeedsAdd")
-                  : undefined
             }
           />
         </div>

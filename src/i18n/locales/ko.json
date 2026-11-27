@@ -4464,6 +4464,7 @@
     "viewSessions": "세션 보기",
     "configDirectory": "설정 디렉터리",
     "installAndUpgrade": "설치 및 업그레이드",
+    "showUninstalledApps": "미설치 항목 표시",
     "hideFromSidebar": "사이드바에서 숨기기",
     "providers": "공급자",
     "workspace": "작업 공간",

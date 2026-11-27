@@ -54,7 +54,7 @@ import { isTextEditableTarget } from "@/utils/domUtils";
 import { extractProviderBaseUrl } from "@/utils/codexConfigUtils";
 import { usePiCurrentState } from "@/lib/query/pi";
 import { useCodebuddyOfficialCards } from "@/lib/query/codebuddy";
-import { isOfficialAccount } from "@/utils/providerCapabilities";
+
 import { isHermesReadOnlyProvider } from "@/config/hermesProviderMeta";
 import { isWorkBuddyOfficial } from "@/components/providers/workbuddyOfficial";
 import { useWorkBuddyOfficial } from "@/components/providers/useWorkBuddyOfficial";
@@ -137,7 +137,7 @@ export function ProviderList({
   const { checkProvider, isChecking } = useStreamCheck(appId);
   const { sortedProviders, sensors, handleDragEnd } = useDragSort(
     providers,
-    appId,
+    appId
   );
 
   const {
@@ -171,7 +171,7 @@ export function ProviderList({
   } = useZcodeLiveProviderIds(appId === "zcode");
   const { data: hermesModelConfig } = useHermesModelConfig(appId === "hermes");
   const { data: openclawDefaultModel } = useOpenClawDefaultModel(
-    appId === "openclaw",
+    appId === "openclaw"
   );
   const isOpenCode = appId === "opencode";
   const { data: currentOmoId } = useCurrentOmoProviderId(isOpenCode);
@@ -184,7 +184,7 @@ export function ProviderList({
     error: piCurrentStateError,
   } = usePiCurrentState(
     appHas(appId, "piFamily"),
-    appId === "omp" ? "omp" : "pi",
+    appId === "omp" ? "omp" : "pi"
   );
   const isPiStateReady = !appHas(appId, "piFamily") || isPiCurrentStateSuccess;
   // WorkBuddy 官方登录卡：有这种卡时才去读账号和运行状态
@@ -197,7 +197,7 @@ export function ProviderList({
   const hasCodebuddyOfficial =
     appId === "codebuddy" &&
     Object.values(providers).some(
-      (provider) => provider.category === "official",
+      (provider) => provider.category === "official"
     );
   const { state: codebuddyAccounts, switchAccount: switchCodebuddyAccount } =
     useCodebuddyOfficialCards(hasCodebuddyOfficial);
@@ -232,8 +232,7 @@ export function ProviderList({
         case "pi":
         case "omp":
           return isPiStateReady
-            ? (piCurrentState?.enabledProviderIds.includes(provider.id) ??
-                false)
+            ? piCurrentState?.enabledProviderIds.includes(provider.id) ?? false
             : false;
         default:
           return true;
@@ -247,14 +246,14 @@ export function ProviderList({
       zcodeLiveIds,
       isPiStateReady,
       piCurrentState,
-    ],
+    ]
   );
 
   const handleTest = useCallback(
     (provider: Provider) => {
       checkProvider(provider.id, provider.name);
     },
-    [checkProvider],
+    [checkProvider]
   );
 
   const queryClient = useQueryClient();
@@ -361,7 +360,7 @@ export function ProviderList({
           .join("\n")
           .toLowerCase(),
       })),
-    [sortedProviders],
+    [sortedProviders]
   );
 
   const searchKeyword = isSearchOpen ? searchTerm.trim().toLowerCase() : "";
@@ -376,7 +375,7 @@ export function ProviderList({
         ["deepseek", dshAccountName(dshAccountCard, "")]
           .join("\n")
           .toLowerCase()
-          .includes(searchKeyword)),
+          .includes(searchKeyword))
   );
 
   // 关掉面板就不再过滤：搜索词留着，下次打开还在，但列表不会悄悄少几家
@@ -413,8 +412,8 @@ export function ProviderList({
       (appId === "openclaw"
         ? openclawDefaultModel?.primary
         : appId === "opencode"
-          ? opencodeDefaultModel
-          : null) ?? "";
+        ? opencodeDefaultModel
+        : null) ?? "";
     const slash = defaultPrimary.indexOf("/");
     return buildAdditiveSections({
       app: appId,
@@ -434,7 +433,7 @@ export function ProviderList({
         if (appId === "opencode") {
           return getOpencodeDeclaredModels(
             provider.id,
-            provider.settingsConfig,
+            provider.settingsConfig
           );
         }
         const config = provider.settingsConfig as OpenClawProviderConfig;
@@ -530,12 +529,12 @@ export function ProviderList({
     appId === "opencode"
       ? opencodeLiveIdsError
       : appId === "openclaw"
-        ? openclawLiveIdsError
-        : appId === "hermes"
-          ? hermesLiveIdsError
-          : appId === "zcode"
-            ? zcodeLiveIdsError
-            : null;
+      ? openclawLiveIdsError
+      : appId === "hermes"
+      ? hermesLiveIdsError
+      : appId === "zcode"
+      ? zcodeLiveIdsError
+      : null;
   const liveIdsErrorMessage = liveIdsError
     ? extractErrorMessage(liveIdsError)
     : "";
@@ -627,13 +626,6 @@ export function ProviderList({
         onConfigureUsage ? (item) => onConfigureUsage(item) : () => undefined
       }
       onOpenWebsite={onOpenWebsite}
-      // Antigravity 和 Copilot CLI 官方卡的「打开终端」已经是主按钮，「更多」菜单里不再重复
-      onOpenTerminal={
-        appId === "agy" ||
-        (appId === "copilot" && isOfficialAccount(appId, provider))
-          ? undefined
-          : onOpenTerminal
-      }
       onTest={handleTest}
       isTesting={isChecking(provider.id)}
     />
@@ -730,7 +722,7 @@ export function ProviderList({
         <div
           className={cn(
             "flex min-h-8 items-center gap-3",
-            liftLeadTitle && "-mb-2",
+            liftLeadTitle && "-mb-2"
           )}
         >
           <div className="min-w-0 flex-1">
@@ -774,7 +766,7 @@ export function ProviderList({
                 >
                   <div className="space-y-2">
                     {section.items.map((item) =>
-                      renderCard(item.provider, item.presentation),
+                      renderCard(item.provider, item.presentation)
                     )}
                   </div>
                 </SortableContext>

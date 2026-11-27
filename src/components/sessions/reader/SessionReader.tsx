@@ -130,8 +130,8 @@ const isEditableTarget = (target: EventTarget | null) => {
   if (!element || typeof element.closest !== "function") return false;
   return Boolean(
     element.closest(
-      'input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"], [role="alertdialog"]',
-    ),
+      'input, textarea, select, [contenteditable="true"], [role="menu"], [role="dialog"], [role="alertdialog"]'
+    )
   );
 };
 
@@ -155,7 +155,6 @@ export interface SessionReaderProps {
   onBack: () => void;
   onLaunch: () => void;
   onCopy: (text: string, message: string) => void;
-  onOpenTerminalSettings: () => void;
   onReload: () => void;
   onDelete: () => void;
 }
@@ -178,7 +177,6 @@ export function SessionReader({
   onBack,
   onLaunch,
   onCopy,
-  onOpenTerminalSettings,
   onReload,
   onDelete,
 }: SessionReaderProps) {
@@ -224,7 +222,7 @@ export function SessionReader({
 
   const style = useMemo(
     () => getAgentReaderStyle(session.providerId),
-    [session.providerId],
+    [session.providerId]
   );
   const failed = transcript.isError;
 
@@ -232,7 +230,7 @@ export function SessionReader({
   const messages = useDeferredValue(transcript.messages);
   const turns = useMemo(
     () => buildTurns(messages, { style }),
-    [messages, style],
+    [messages, style]
   );
   const localIndex = useMemo(() => buildTurnIndex(turns), [turns]);
   const headerTurns = transcript.header?.turns;
@@ -244,7 +242,7 @@ export function SessionReader({
   const deferredFind = useDeferredValue(findOpen ? findQuery.trim() : "");
   const search = useMemo(
     () => findSearchHits(turns, deferredFind),
-    [deferredFind, turns],
+    [deferredFind, turns]
   );
   const rows = useMemo(
     () =>
@@ -264,7 +262,7 @@ export function SessionReader({
       stepOverrides,
       turnOverrides,
       turns,
-    ],
+    ]
   );
 
   // 左右布局：每轮 Agent 输出的第一行（折叠摘要 / 首个步骤 / 最终回复）左侧挂一次头像
@@ -325,7 +323,7 @@ export function SessionReader({
     setFlashKey(key);
     window.setTimeout(
       () => setFlashKey((current) => (current === key ? null : current)),
-      2000,
+      2000
     );
   }, []);
 
@@ -335,33 +333,33 @@ export function SessionReader({
       virtualizer.scrollToIndex(index, { align: "start" });
       flash(rows[index].key);
     },
-    [flash, rows, virtualizer],
+    [flash, rows, virtualizer]
   );
 
   const jumpToQuestion = useCallback(
     (turn: SessionTurn) => {
       const index = rows.findIndex(
-        (row) => row.turn === turn.index && row.kind === "question",
+        (row) => row.turn === turn.index && row.kind === "question"
       );
       scrollToRow(index >= 0 ? index : findTurnRowIndex(rows, turns, turn.key));
     },
-    [rows, scrollToRow, turns],
+    [rows, scrollToRow, turns]
   );
 
   /** 目录里点 Agent：优先跳到最终回复，没有回复时跳到这一轮 Agent 输出的第一行 */
   const jumpToReply = useCallback(
     (turn: SessionTurn) => {
       let index = rows.findIndex(
-        (row) => row.turn === turn.index && row.kind === "final",
+        (row) => row.turn === turn.index && row.kind === "final"
       );
       if (index < 0) {
         index = rows.findIndex(
-          (row) => row.turn === turn.index && AGENT_ROW_KINDS.has(row.kind),
+          (row) => row.turn === turn.index && AGENT_ROW_KINDS.has(row.kind)
         );
       }
       scrollToRow(index >= 0 ? index : findTurnRowIndex(rows, turns, turn.key));
     },
-    [rows, scrollToRow, turns],
+    [rows, scrollToRow, turns]
   );
 
   /** 目录里点章节：跳到章节行；被「只看改动」过滤掉时退回这一轮的第一行 */
@@ -371,7 +369,7 @@ export function SessionReader({
       const index = rows.findIndex((row) => row.key === key);
       scrollToRow(index >= 0 ? index : findTurnRowIndex(rows, turns, turn.key));
     },
-    [rows, scrollToRow, turns],
+    [rows, scrollToRow, turns]
   );
 
   // j / k 在轮之间跳（‹ › 是会话之间）
@@ -391,7 +389,7 @@ export function SessionReader({
       let target = -1;
       if (event.key === "j") {
         target = rows.findIndex(
-          (row) => row.turn > current && row.kind !== "turn_divider",
+          (row) => row.turn > current && row.kind !== "turn_divider"
         );
       } else {
         const previous = rows
@@ -400,7 +398,7 @@ export function SessionReader({
           .find((row) => row.turn < current);
         if (previous) {
           target = rows.findIndex(
-            (row) => row.turn === previous.turn && row.kind !== "turn_divider",
+            (row) => row.turn === previous.turn && row.kind !== "turn_divider"
           );
         }
       }
@@ -440,7 +438,7 @@ export function SessionReader({
       formatCost: moneyCompact,
       includeThinking,
     }),
-    [appName, includeThinking, moneyCompact, rt, session.projectDir, style, t],
+    [appName, includeThinking, moneyCompact, rt, session.projectDir, style, t]
   );
 
   const copyTurn = useCallback(
@@ -449,7 +447,7 @@ export function SessionReader({
       if (!turn) return;
       onCopy(turnToMarkdown(turn, exportOptions), rt("turnCopied"));
     },
-    [exportOptions, onCopy, rt, turns],
+    [exportOptions, onCopy, rt, turns]
   );
 
   const copyMarkdown = useCallback(() => {
@@ -457,7 +455,7 @@ export function SessionReader({
       transcriptToMarkdown(title, turns, exportOptions),
       t("sessionManager.markdownCopied", {
         defaultValue: "已复制整段对话（Markdown）",
-      }),
+      })
     );
   }, [exportOptions, onCopy, t, title, turns]);
 
@@ -466,7 +464,7 @@ export function SessionReader({
     try {
       const path = await sessionsApi.exportMarkdown(
         name,
-        transcriptToMarkdown(title, turns, exportOptions),
+        transcriptToMarkdown(title, turns, exportOptions)
       );
       if (path) toast.success(rt("exported", { path }));
     } catch (error) {
@@ -518,7 +516,7 @@ export function SessionReader({
       session.providerId,
       session.sourcePath,
       style,
-    ],
+    ]
   );
 
   const noResumeReason = !session.resumeCommand
@@ -527,12 +525,12 @@ export function SessionReader({
           defaultValue: "OpenClaw 会话由网关管理，不能在终端恢复",
         })
       : session.providerId === "hermes"
-        ? t("sessionManager.noResumeHermes", {
-            defaultValue: "暂不支持从命令行恢复 Hermes 会话",
-          })
-        : t("sessionManager.noResumeCommand", {
-            defaultValue: "此会话无法恢复",
-          })
+      ? t("sessionManager.noResumeHermes", {
+          defaultValue: "暂不支持从命令行恢复 Hermes 会话",
+        })
+      : t("sessionManager.noResumeCommand", {
+          defaultValue: "此会话无法恢复",
+        })
     : null;
 
   const loadingFirst =
@@ -553,8 +551,8 @@ export function SessionReader({
     atBottom && rows.length > 0
       ? rows[rows.length - 1].turn
       : firstVisible
-        ? (rows[firstVisible.index]?.turn ?? 0)
-        : 0;
+      ? rows[firstVisible.index]?.turn ?? 0
+      : 0;
 
   const showLatest =
     !failed &&
@@ -627,7 +625,7 @@ export function SessionReader({
           <div
             className={cn(
               inTimeline && "ms-[13px] border-s border-border ps-2",
-              row.depth === 1 && "ps-7",
+              row.depth === 1 && "ps-7"
             )}
           >
             <SessionStep
@@ -688,7 +686,7 @@ export function SessionReader({
                   session.sourcePath!,
                   t("sessionManager.sourcePathCopied", {
                     defaultValue: "已复制源文件路径",
-                  }),
+                  })
                 )
               }
             >
@@ -754,7 +752,7 @@ export function SessionReader({
                 <div
                   className={cn(
                     "mx-auto w-full max-w-[820px] rounded-panel transition-shadow motion-reduce:transition-none",
-                    active && "ring-2 ring-ring ring-offset-2 ring-offset-app",
+                    active && "ring-2 ring-ring ring-offset-2 ring-offset-app"
                   )}
                 >
                   {renderRow(row)}
@@ -793,7 +791,6 @@ export function SessionReader({
           onCopy={onCopy}
           onCopyMarkdown={copyMarkdown}
           onExportMarkdown={exportMarkdownFile}
-          onOpenTerminalSettings={onOpenTerminalSettings}
           onReload={onReload}
           onDelete={onDelete}
         />

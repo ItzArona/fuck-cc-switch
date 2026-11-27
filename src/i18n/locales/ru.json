@@ -4462,6 +4462,7 @@
     "viewSessions": "Посмотреть сессии",
     "configDirectory": "Каталог конфигурации",
     "installAndUpgrade": "Установка и обновление",
+    "showUninstalledApps": "Показать неустановленные",
     "hideFromSidebar": "Скрыть из боковой панели",
     "providers": "Провайдеры",
     "workspace": "Рабочая область",

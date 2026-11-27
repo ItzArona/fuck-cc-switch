@@ -2,7 +2,7 @@
 //!
 //! 结构：问题区（出问题才有）→ 反馈行（托盘里刚做完要重启才生效的操作）→ 打开 CC Switch →
 //! 切换式应用的子菜单（Claude Code、Claude Desktop、Codex、Gemini CLI、Grok Build；在「应用」页
-//! 隐藏的不列）→ 轻量模式 → 打开官方网站 / 退出 CC Switch。累加式应用（OpenCode / OpenClaw /
+//! 隐藏的不列）→ 轻量模式 → 退出 CC Switch。累加式应用（OpenCode / OpenClaw /
 //! Hermes / Pi / MiniMax Code）不进托盘；托盘里不切模式、不启停路由服务。
 //!
 //! 分三层：`collect_*` 从数据库和设备状态读出快照，`build_menu_model` 把快照变成纯数据的菜单
@@ -91,7 +91,6 @@ static TRAY_SECTION_SUBMENUS: LazyLock<Mutex<HashMap<AppType, Submenu<tauri::Wry
 #[derive(Clone, Copy)]
 pub struct TrayTexts {
     pub show_main: &'static str,
-    pub open_website: &'static str,
     pub lightweight_mode: &'static str,
     pub quit: &'static str,
     /// 有应用在用路由服务时的「退出」：写明后果（客户端指回直连、路由服务停止，下次打开自动接回）。
@@ -213,7 +212,6 @@ impl TrayTexts {
         match language {
             "en" => Self {
                 show_main: "Open CC Switch",
-                open_website: "Open official website",
                 lightweight_mode: "Lightweight mode",
                 quit: "Quit CC Switch",
                 quit_stops_routing: "Quit CC Switch (stops the routing service)",
@@ -273,7 +271,6 @@ impl TrayTexts {
             },
             "ko" => Self {
                 show_main: "CC Switch 열기",
-                open_website: "공식 웹사이트 열기",
                 lightweight_mode: "경량 모드",
                 quit: "CC Switch 종료",
                 quit_stops_routing: "CC Switch 종료 (라우팅 서비스 중지)",
@@ -331,7 +328,6 @@ impl TrayTexts {
             },
             "de" => Self {
                 show_main: "CC Switch öffnen",
-                open_website: "Offizielle Website öffnen",
                 lightweight_mode: "Lightweight-Modus",
                 quit: "CC Switch beenden",
                 quit_stops_routing: "CC Switch beenden (Routing-Dienst wird gestoppt)",
@@ -391,7 +387,6 @@ impl TrayTexts {
             },
             "ru" => Self {
                 show_main: "Открыть CC Switch",
-                open_website: "Открыть официальный сайт",
                 lightweight_mode: "Облегчённый режим",
                 quit: "Выйти из CC Switch",
                 quit_stops_routing: "Выйти из CC Switch (служба маршрутизации остановится)",
@@ -449,7 +444,6 @@ impl TrayTexts {
             },
             "tr" => Self {
                 show_main: "CC Switch'i aç",
-                open_website: "Resmî web sitesini aç",
                 lightweight_mode: "Hafif mod",
                 quit: "CC Switch'ten çık",
                 quit_stops_routing: "CC Switch'ten çık (yönlendirme hizmeti durur)",
@@ -507,7 +501,6 @@ impl TrayTexts {
             },
             "ja" => Self {
                 show_main: "CC Switch を開く",
-                open_website: "公式サイトを開く",
                 lightweight_mode: "軽量モード",
                 quit: "CC Switch を終了",
                 quit_stops_routing: "CC Switch を終了（ルーティングサービスが停止します）",
@@ -567,7 +560,6 @@ impl TrayTexts {
             },
             "zh-TW" => Self {
                 show_main: "開啟 CC Switch",
-                open_website: "開啟官方網站",
                 lightweight_mode: "輕量模式",
                 quit: "退出 CC Switch",
                 quit_stops_routing: "退出 CC Switch（路由服務會停止）",
@@ -625,7 +617,6 @@ impl TrayTexts {
             },
             _ => Self {
                 show_main: "打开 CC Switch",
-                open_website: "打开官方网站",
                 lightweight_mode: "轻量模式",
                 quit: "退出 CC Switch",
                 quit_stops_routing: "退出 CC Switch（路由服务会停止）",
@@ -2450,7 +2441,6 @@ fn build_menu_model(
         lightweight,
     ));
     menu.push(TrayEntry::Separator);
-    menu.push(TrayEntry::item("open_website", texts.open_website));
     // 不换成系统自带的 quit：它不经过 app.exit(0) 的退出流程，客户端指回直连、停服务只能在
     // RunEvent::Exit 里限时补做（见 lib.rs 的 cleanup_before_system_exit）。
     // 有应用在用路由服务时把这个后果写在「退出」上（后果不进说明，写在按钮文字里）。
@@ -3755,11 +3745,6 @@ pub fn handle_tray_menu_event(app: &tauri::AppHandle, event_id: &str) {
                     );
                 }
             });
-        }
-        "open_website" => {
-            if let Err(e) = crate::host_open::open_url(app, "https://ccswitch.io") {
-                log::error!("打开官方网站失败: {e}");
-            }
         }
         "lightweight_mode" => {
             if crate::lightweight::is_lightweight_mode() {

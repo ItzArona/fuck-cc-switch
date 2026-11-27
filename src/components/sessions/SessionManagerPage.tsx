@@ -99,12 +99,12 @@ const readGroupMode = (): GroupMode => {
 const readExpanded = (): Set<string> => {
   try {
     const parsed = JSON.parse(
-      window.localStorage.getItem(EXPANDED_STORAGE_KEY) ?? "[]",
+      window.localStorage.getItem(EXPANDED_STORAGE_KEY) ?? "[]"
     );
     return new Set(
       Array.isArray(parsed)
         ? parsed.filter((v): v is string => typeof v === "string")
-        : [],
+        : []
     );
   } catch {
     return new Set();
@@ -145,14 +145,11 @@ interface SessionManagerPageProps {
   appId: string;
   /** 侧栏上当前的应用（从 Claude Desktop 进来时要提示一句） */
   fromApp?: AppId;
-  /** 打开设置里的「首选终端」 */
-  onOpenTerminalSettings?: () => void;
 }
 
 export function SessionManagerPage({
   appId,
   fromApp,
-  onOpenTerminalSettings,
 }: SessionManagerPageProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -164,7 +161,7 @@ export function SessionManagerPage({
   const contentSearchEnabled = settings?.sessionContentSearchEnabled ?? false;
 
   const [appFilter, setAppFilter] = useState<AppFilter>(
-    isSessionAppId(appId) ? appId : "claude",
+    isSessionAppId(appId) ? appId : "claude"
   );
   const [query, setQuery] = useState("");
   const [groupMode, setGroupMode] = useState<GroupMode>(readGroupMode);
@@ -177,10 +174,10 @@ export function SessionManagerPage({
   } | null>(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(
-    () => new Set(),
+    () => new Set()
   );
   const [deleteTargets, setDeleteTargets] = useState<SessionMeta[] | null>(
-    null,
+    null
   );
   const deleteSourceRef = useRef<DeleteSource>("row");
   const [isBatchDeleting, setIsBatchDeleting] = useState(false);
@@ -203,7 +200,7 @@ export function SessionManagerPage({
     try {
       window.localStorage.setItem(
         EXPANDED_STORAGE_KEY,
-        JSON.stringify(Array.from(expanded).sort()),
+        JSON.stringify(Array.from(expanded).sort())
       );
     } catch {
       // 同上
@@ -225,22 +222,22 @@ export function SessionManagerPage({
       (app) =>
         visible[app] ||
         (app === "claude" && visible["claude-desktop"]) ||
-        app === appFilter,
+        app === appFilter
     );
   }, [settings?.visibleApps, appFilter]);
 
   const scopedSessions = useMemo(
     () =>
       sessions.filter((session) =>
-        (availableApps as string[]).includes(session.providerId),
+        (availableApps as string[]).includes(session.providerId)
       ),
-    [sessions, availableApps],
+    [sessions, availableApps]
   );
 
   const counts = useMemo(() => {
     const map = new Map<string, number>();
     scopedSessions.forEach((session) =>
-      map.set(session.providerId, (map.get(session.providerId) ?? 0) + 1),
+      map.set(session.providerId, (map.get(session.providerId) ?? 0) + 1)
     );
     return map;
   }, [scopedSessions]);
@@ -251,7 +248,7 @@ export function SessionManagerPage({
         const diff = (counts.get(b) ?? 0) - (counts.get(a) ?? 0);
         return diff || SESSION_APP_IDS.indexOf(a) - SESSION_APP_IDS.indexOf(b);
       }),
-    [availableApps, counts],
+    [availableApps, counts]
   );
 
   const { search: searchSessions } = useSessionSearch({
@@ -261,7 +258,7 @@ export function SessionManagerPage({
   });
   const contentProviderIds = useMemo<string[]>(
     () => (appFilter === "all" ? availableApps : [appFilter]),
-    [appFilter, availableApps],
+    [appFilter, availableApps]
   );
   const {
     hits: contentHits,
@@ -279,13 +276,13 @@ export function SessionManagerPage({
   const contentHitOf = useCallback(
     (session: SessionMeta) =>
       contentHits.get(getContentHitKey(session.providerId, session.sourcePath)),
-    [contentHits],
+    [contentHits]
   );
   const trimmedQuery = query.trim();
   // 搜索时全部展开，否则匹配到的会话会藏在收起的项目里
   const isGroupOpen = useCallback(
     (key: string) => trimmedQuery !== "" || expanded.has(key),
-    [trimmedQuery, expanded],
+    [trimmedQuery, expanded]
   );
   // 元数据命中（前端子串扫描）+ 正文命中（后端索引），按会话去重
   const matches = useMemo(() => {
@@ -296,7 +293,7 @@ export function SessionManagerPage({
       (session) =>
         (appFilter === "all" || session.providerId === appFilter) &&
         !seen.has(getSessionKey(session)) &&
-        contentHitOf(session) !== undefined,
+        contentHitOf(session) !== undefined
     );
     return sortSessionsByTime([...metaMatches, ...contentOnly]);
   }, [
@@ -327,7 +324,7 @@ export function SessionManagerPage({
         t("sessionManager.contentSearchToggleFailed", {
           defaultValue: "无法更改正文搜索设置：{{error}}",
           error: extractErrorMessage(error),
-        }),
+        })
       ),
   });
   const toggleContentSearch = (enabled: boolean) => {
@@ -348,11 +345,11 @@ export function SessionManagerPage({
       groupMode === "project"
         ? groupSessionsByProject(matches, unknownLabel, codexChatsLabel)
         : [],
-    [groupMode, matches, unknownLabel, codexChatsLabel],
+    [groupMode, matches, unknownLabel, codexChatsLabel]
   );
   const timeGroups = useMemo(
     () => (groupMode === "time" ? groupSessionsByTime(matches) : []),
-    [groupMode, matches],
+    [groupMode, matches]
   );
   // 阅读页的「上一个 / 下一个」按列表上的顺序走
   const orderedSessions = useMemo(
@@ -360,20 +357,20 @@ export function SessionManagerPage({
       groupMode === "project"
         ? projectGroups.flatMap((group) => group.sessions)
         : matches,
-    [groupMode, projectGroups, matches],
+    [groupMode, projectGroups, matches]
   );
 
   const readerSession = useMemo(
     () =>
       readerKey
-        ? (sessions.find((session) => getSessionKey(session) === readerKey) ??
-          null)
+        ? sessions.find((session) => getSessionKey(session) === readerKey) ??
+          null
         : null,
-    [sessions, readerKey],
+    [sessions, readerKey]
   );
   const readerIndex = readerSession
     ? orderedSessions.findIndex(
-        (session) => getSessionKey(session) === readerKey,
+        (session) => getSessionKey(session) === readerKey
       )
     : -1;
 
@@ -397,7 +394,7 @@ export function SessionManagerPage({
 
   const transcript = useSessionTranscript(
     readerSession?.providerId,
-    readerSession?.sourcePath,
+    readerSession?.sourcePath
   );
 
   const deleteSessionMutation = useDeleteSessionMutation();
@@ -428,15 +425,15 @@ export function SessionManagerPage({
       } catch (error) {
         toast.error(
           extractErrorMessage(error) ||
-            t("common.error", { defaultValue: "Copy failed" }),
+            t("common.error", { defaultValue: "Copy failed" })
         );
       }
     },
-    [t],
+    [t]
   );
   const handleCopy = useCallback(
     (text: string, message: string) => void copyText(text, message),
-    [copyText],
+    [copyText]
   );
 
   const handleLaunch = async (session: SessionMeta) => {
@@ -448,7 +445,7 @@ export function SessionManagerPage({
         t("sessionManager.resumeCopiedNoLaunch", {
           defaultValue:
             "已复制恢复命令。这个平台暂不支持一键恢复，请在项目目录下粘贴到终端运行",
-        }),
+        })
       );
       return;
     }
@@ -461,7 +458,7 @@ export function SessionManagerPage({
         t("sessionManager.launchedIn", {
           defaultValue: "已在 {{terminal}} 中运行恢复命令",
           terminal: terminalName,
-        }),
+        })
       );
     } catch (error) {
       try {
@@ -477,17 +474,7 @@ export function SessionManagerPage({
           error:
             extractErrorMessage(error) ||
             t("common.unknown", { defaultValue: "未知" }),
-        }),
-        onOpenTerminalSettings
-          ? {
-              action: {
-                label: t("sessionManager.changeTerminalAction", {
-                  defaultValue: "更换终端",
-                }),
-                onClick: onOpenTerminalSettings,
-              },
-            }
-          : undefined,
+        })
       );
     }
   };
@@ -509,7 +496,7 @@ export function SessionManagerPage({
         : -1;
       if (index >= 0) listVirtualizer.scrollToIndex(index, { align: "auto" });
       requestAnimationFrame(() =>
-        focusSoon([key ? openButtonId(key) : "", "session-search"]),
+        focusSoon([key ? openButtonId(key) : "", "session-search"])
       );
     }, 0);
   };
@@ -519,7 +506,7 @@ export function SessionManagerPage({
     setSelectedKeys(
       session && canDeleteSession(session)
         ? new Set([getSessionKey(session)])
-        : new Set(),
+        : new Set()
     );
     setReaderKey(null);
   };
@@ -544,16 +531,16 @@ export function SessionManagerPage({
     () =>
       sessions.filter(
         (session) =>
-          selectedKeys.has(getSessionKey(session)) && canDeleteSession(session),
+          selectedKeys.has(getSessionKey(session)) && canDeleteSession(session)
       ),
-    [sessions, selectedKeys],
+    [sessions, selectedKeys]
   );
   const matchKeys = useMemo(
     () => new Set(matches.map(getSessionKey)),
-    [matches],
+    [matches]
   );
   const hiddenSelected = selectedSessions.filter(
-    (session) => !matchKeys.has(getSessionKey(session)),
+    (session) => !matchKeys.has(getSessionKey(session))
   ).length;
 
   const openDelete = (targets: SessionMeta[], source: DeleteSource) => {
@@ -607,14 +594,16 @@ export function SessionManagerPage({
           providerId: session.providerId,
           sessionId: session.sessionId,
           sourcePath: session.sourcePath!,
-        })),
+        }))
       );
 
       const deletedKeys = results
         .filter((result) => result.success)
         .map(
           (result) =>
-            `${result.providerId}:${result.sessionId}:${result.sourcePath ?? ""}`,
+            `${result.providerId}:${result.sessionId}:${
+              result.sourcePath ?? ""
+            }`
         );
       const failedErrors = results
         .filter((result) => !result.success)
@@ -624,8 +613,8 @@ export function SessionManagerPage({
         const deletedKeySet = new Set(deletedKeys);
         queryClient.setQueryData<SessionMeta[]>(["sessions"], (current) =>
           (current ?? []).filter(
-            (session) => !deletedKeySet.has(getSessionKey(session)),
-          ),
+            (session) => !deletedKeySet.has(getSessionKey(session))
+          )
         );
       }
       results
@@ -634,13 +623,13 @@ export function SessionManagerPage({
           queryClient.removeQueries({
             queryKey: sessionKeys.messages(
               result.providerId,
-              result.sourcePath,
+              result.sourcePath
             ),
           });
           queryClient.removeQueries({
             queryKey: sessionKeys.transcript(
               result.providerId,
-              result.sourcePath,
+              result.sourcePath
             ),
           });
         });
@@ -658,7 +647,7 @@ export function SessionManagerPage({
           t("sessionManager.batchDeleteSuccess", {
             defaultValue: "已删除 {{count}} 个会话",
             count: deletedKeys.length,
-          }),
+          })
         );
       }
       if (failedErrors.length > 0) {
@@ -667,7 +656,7 @@ export function SessionManagerPage({
             defaultValue: "{{failed}} 个会话删除失败",
             failed: failedErrors.length,
           }),
-          { description: failedErrors[0] },
+          { description: failedErrors[0] }
         );
       } else if (source === "bar") {
         exitSelection();
@@ -678,7 +667,7 @@ export function SessionManagerPage({
         extractErrorMessage(error) ||
           t("sessionManager.batchDeleteRequestFailed", {
             defaultValue: "批量删除失败，请稍后重试",
-          }),
+          })
       );
     } finally {
       setIsBatchDeleting(false);
@@ -697,7 +686,7 @@ export function SessionManagerPage({
   const refreshList = async () => {
     await refetch();
     toast.success(
-      t("sessionManager.listRefreshed", { defaultValue: "已刷新会话列表" }),
+      t("sessionManager.listRefreshed", { defaultValue: "已刷新会话列表" })
     );
   };
 
@@ -705,7 +694,7 @@ export function SessionManagerPage({
     const result = (await transcript.refetch()) as { error?: unknown };
     if (!result.error) {
       toast.success(
-        t("sessionManager.reloaded", { defaultValue: "已重新读取这个会话" }),
+        t("sessionManager.reloaded", { defaultValue: "已重新读取这个会话" })
       );
     }
   };
@@ -715,7 +704,7 @@ export function SessionManagerPage({
     const target = event.target as HTMLElement | null;
     if (
       target?.closest(
-        '[role="menu"],[role="dialog"],[role="alertdialog"],[role="search"]',
+        '[role="menu"],[role="dialog"],[role="alertdialog"],[role="search"]'
       )
     ) {
       return;
@@ -732,7 +721,7 @@ export function SessionManagerPage({
   const showAppIcon = appFilter === "all";
   const totalCount = scopedSessions.length;
   const currentCount =
-    appFilter === "all" ? totalCount : (counts.get(appFilter) ?? 0);
+    appFilter === "all" ? totalCount : counts.get(appFilter) ?? 0;
   const noSessionsLabel = t("sessionManager.noSessionsCount", {
     defaultValue: "无会话",
   });
@@ -769,7 +758,7 @@ export function SessionManagerPage({
               : t("sessionManager.resumeCopiedNoLaunch", {
                   defaultValue:
                     "已复制恢复命令。这个平台暂不支持一键恢复，请在项目目录下粘贴到终端运行",
-                }),
+                })
           )
         }
         onCopyId={() =>
@@ -777,7 +766,7 @@ export function SessionManagerPage({
             session.sessionId,
             t("sessionManager.sessionIdCopied", {
               defaultValue: "已复制会话 ID",
-            }),
+            })
           )
         }
         onCopySource={() =>
@@ -786,7 +775,7 @@ export function SessionManagerPage({
             session.sourcePath,
             t("sessionManager.sourcePathCopied", {
               defaultValue: "已复制源文件路径",
-            }),
+            })
           )
         }
         onDelete={() => openDelete([session], "row")}
@@ -800,7 +789,7 @@ export function SessionManagerPage({
       yesterday: t("sessionManager.bucketYesterday", { defaultValue: "昨天" }),
       thisWeek: t("sessionManager.bucketThisWeek", { defaultValue: "本周" }),
       earlier: t("sessionManager.bucketEarlier", { defaultValue: "更早" }),
-    })[bucket];
+    }[bucket]);
 
   // 列表虚拟化：几千个会话也只渲染可视区域和前后几行。分组标题和会话行拍平成一列，
   // 项目分组的标题用 rangeExtractor 留在渲染范围里并吸顶（原来的 sticky 效果）。
@@ -820,7 +809,7 @@ export function SessionManagerPage({
             key: getSessionKey(session),
             session,
             bordered: index > 0,
-          }),
+          })
         );
       });
     } else {
@@ -838,7 +827,7 @@ export function SessionManagerPage({
             key: getSessionKey(session),
             session,
             bordered: true,
-          }),
+          })
         );
       });
     }
@@ -848,7 +837,7 @@ export function SessionManagerPage({
   const stickyIndexes = useMemo(
     () =>
       listRows.flatMap((row, index) => (row.kind === "project" ? [index] : [])),
-    [listRows],
+    [listRows]
   );
   const activeStickyRef = useRef<number | null>(null);
   const rangeExtractor = useCallback(
@@ -861,7 +850,7 @@ export function SessionManagerPage({
       if (active !== undefined) next.add(active);
       return [...next].sort((x, y) => x - y);
     },
-    [stickyIndexes],
+    [stickyIndexes]
   );
   const listScrollRef = useRef<HTMLDivElement>(null);
   const listVirtualizer = useVirtualizer({
@@ -892,7 +881,7 @@ export function SessionManagerPage({
 
   const renderProjectHeader = (
     group: (typeof projectGroups)[number],
-    first: boolean,
+    first: boolean
   ) => {
     const open = isGroupOpen(group.key);
     const fullPath = group.projectDir ? shortenHomePath(group.projectDir) : "";
@@ -906,8 +895,8 @@ export function SessionManagerPage({
       group.sessions.forEach((session) =>
         perApp.set(
           session.providerId,
-          (perApp.get(session.providerId) ?? 0) + 1,
-        ),
+          (perApp.get(session.providerId) ?? 0) + 1
+        )
       );
       meta = Array.from(perApp.entries())
         .sort((a, b) => b[1] - a[1])
@@ -924,7 +913,7 @@ export function SessionManagerPage({
       <div
         className={cn(
           "flex h-9 items-center gap-3 bg-subtle pe-3 ps-2.5",
-          !first && "border-t border-border",
+          !first && "border-t border-border"
         )}
       >
         <h3 className="m-0 flex min-w-0 flex-1 text-body font-semibold text-fg-1">
@@ -940,7 +929,7 @@ export function SessionManagerPage({
               strokeWidth={2}
               className={cn(
                 "h-4 w-4 shrink-0 text-fg-2 transition-transform duration-150",
-                !open && "-rotate-90",
+                !open && "-rotate-90"
               )}
             />
             <span className="shrink-0 whitespace-nowrap">{group.label}</span>
@@ -976,7 +965,7 @@ export function SessionManagerPage({
             key={item.key}
             className={cn(
               "inset-x-0 top-0",
-              sticky ? "sticky z-[2]" : "absolute",
+              sticky ? "sticky z-[2]" : "absolute"
             )}
             style={
               sticky ? undefined : { transform: `translateY(${item.start}px)` }
@@ -986,7 +975,7 @@ export function SessionManagerPage({
               <h3
                 className={cn(
                   "m-0 flex h-7 items-end px-4 pb-0.5 text-caption font-semibold text-fg-2",
-                  !row.first && "border-t border-border",
+                  !row.first && "border-t border-border"
                 )}
               >
                 {bucketLabel(row.bucket)}
@@ -1158,16 +1147,6 @@ export function SessionManagerPage({
                     defaultValue: "选择多个…",
                   })}
                 </DropdownMenuItem>
-                {onOpenTerminalSettings && (
-                  <DropdownMenuItem
-                    className={sessionMenuItemClass}
-                    onSelect={onOpenTerminalSettings}
-                  >
-                    {t("sessionManager.preferredTerminal", {
-                      defaultValue: "首选终端…",
-                    })}
-                  </DropdownMenuItem>
-                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   role="menuitemcheckbox"
@@ -1186,7 +1165,7 @@ export function SessionManagerPage({
                     strokeWidth={1.5}
                     className={cn(
                       "h-3.5 w-3.5 shrink-0",
-                      !contentSearchEnabled && "invisible",
+                      !contentSearchEnabled && "invisible"
                     )}
                   />
                 </DropdownMenuItem>
@@ -1230,7 +1209,6 @@ export function SessionManagerPage({
             onBack={backToList}
             onLaunch={() => void handleLaunch(readerSession)}
             onCopy={handleCopy}
-            onOpenTerminalSettings={onOpenTerminalSettings ?? (() => undefined)}
             onReload={() => void reloadMessages()}
             onDelete={() => openDelete([readerSession], "reader")}
           />
@@ -1241,7 +1219,7 @@ export function SessionManagerPage({
           hidden={Boolean(readerSession)}
           className={cn(
             "flex min-h-0 flex-1 flex-col",
-            readerSession && "hidden",
+            readerSession && "hidden"
           )}
         >
           <div className="flex shrink-0 items-center gap-2 px-6 pt-3.5">
@@ -1610,13 +1588,13 @@ export function SessionManagerPage({
                       defaultValue: "删除中...",
                     })
                   : selectedSessions.length
-                    ? t("sessionManager.deleteCountEllipsis", {
-                        defaultValue: "删除 {{count}} 个会话…",
-                        count: selectedSessions.length,
-                      })
-                    : t("sessionManager.deleteSessionEllipsis", {
-                        defaultValue: "删除会话…",
-                      })}
+                  ? t("sessionManager.deleteCountEllipsis", {
+                      defaultValue: "删除 {{count}} 个会话…",
+                      count: selectedSessions.length,
+                    })
+                  : t("sessionManager.deleteSessionEllipsis", {
+                      defaultValue: "删除会话…",
+                    })}
               </Button>
             </div>
           )}
@@ -1661,7 +1639,7 @@ function AppMenuItem({
         sessionMenuItemClass,
         "gap-2 pe-2",
         pressed && "font-medium",
-        dimmed && "text-fg-3",
+        dimmed && "text-fg-3"
       )}
     >
       {icon}
@@ -1669,7 +1647,7 @@ function AppMenuItem({
       <span
         className={cn(
           "text-caption font-normal tabular-nums",
-          dimmed ? "text-fg-3" : "text-fg-2",
+          dimmed ? "text-fg-3" : "text-fg-2"
         )}
       >
         {count}

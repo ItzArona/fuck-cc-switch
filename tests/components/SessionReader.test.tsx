@@ -65,7 +65,7 @@ const onCopy = vi.fn();
 
 const renderReader = (
   providerId: string,
-  messages: SessionMessage[],
+  messages: SessionMessage[]
 ): ReturnType<typeof render> => {
   const client = createTestQueryClient();
   const ui: ReactElement = (
@@ -83,7 +83,6 @@ const renderReader = (
         onBack={vi.fn()}
         onLaunch={vi.fn()}
         onCopy={onCopy}
-        onOpenTerminalSettings={vi.fn()}
         onReload={vi.fn()}
         onDelete={vi.fn()}
       />
@@ -118,34 +117,32 @@ describe("SessionReader", () => {
       const { container } = renderReader("claude", fixtures.claude);
 
       expect(
-        container.querySelector('[data-reader-style="claude"]'),
+        container.querySelector('[data-reader-style="claude"]')
       ).toHaveStyle({ "--reader-accent": "var(--agent-claude)" });
       // 标题用会话标题，不是路径
       expect(
-        screen.getByRole("heading", { level: 1, name: "claude 会话" }),
+        screen.getByRole("heading", { level: 1, name: "claude 会话" })
       ).toBeInTheDocument();
       expect(
-        within(conversation()).getByText(
-          /cargo build 一直报 tokio_util 找不到/,
-        ),
+        within(conversation()).getByText(/cargo build 一直报 tokio_util 找不到/)
       ).toBeInTheDocument();
       // 第一轮有最终回复 → 执行过程折叠；失败的 Bash 仍常显并带 exit
       expect(
-        screen.getAllByRole("button", { name: /^展开执行过程/ }).length,
+        screen.getAllByRole("button", { name: /^展开执行过程/ }).length
       ).toBeGreaterThan(0);
       const failed = stepButton(/Bash\(cargo build 2>&1 \| tail -50\)/);
       expect(failed).toHaveAttribute("aria-expanded", "true");
       expect(within(failed).getByText("exit 101")).toBeInTheDocument();
       // 成功的 Edit 折在摘要里，Claude 显示为 Update
       expect(
-        screen.queryByRole("button", { name: /Update\(Cargo\.toml\)/ }),
+        screen.queryByRole("button", { name: /Update\(Cargo\.toml\)/ })
       ).not.toBeInTheDocument();
       // 最终回复：⏺ + Agent 名 + 模型
       expect(screen.getAllByText("Claude Code").length).toBeGreaterThan(0);
       expect(screen.getAllByText(/claude-opus-5-5/).length).toBeGreaterThan(0);
       // 事件：PR 链接、上下文压缩、Hook 错误
       expect(
-        screen.getByRole("button", { name: /在浏览器中打开/ }),
+        screen.getByRole("button", { name: /在浏览器中打开/ })
       ).toHaveTextContent("已关联 PR #128");
       expect(screen.getByText("上下文已压缩")).toBeInTheDocument();
       expect(screen.getByText("Hook 执行出错")).toBeInTheDocument();
@@ -173,7 +170,7 @@ describe("SessionReader", () => {
       renderReader("codex", fixtures.codex);
       expect(stepButton(/Search rg -n "--legacy" docs/)).toHaveAttribute(
         "aria-expanded",
-        "true",
+        "true"
       );
       // 第二轮被中断 → 自动展开，能看到中断的命令
       expect(stepButton(/Ran pnpm build/)).toBeInTheDocument();
@@ -191,7 +188,7 @@ describe("SessionReader", () => {
             call("r1", "read", { title: "a.ts" }),
             call("s1", "search", { title: "foo in src" }),
           ],
-          { turnId: "t1" },
+          { turnId: "t1" }
         ),
         msg("tool", [result("r1"), result("s1")], { turnId: "t1" }),
         msg("assistant", [call("x1")], { turnId: "t1" }),
@@ -213,7 +210,7 @@ describe("SessionReader", () => {
       expect(within(interrupted).getByText("-")).toBeInTheDocument();
       expect(screen.getAllByText("✦").length).toBeGreaterThan(0);
       expect(
-        screen.getByText(/You have exhausted your capacity/),
+        screen.getByText(/You have exhausted your capacity/)
       ).toBeInTheDocument();
     });
 
@@ -221,7 +218,7 @@ describe("SessionReader", () => {
       renderReader("opencode", fixtures.opencode);
       expect(stepButton(/\$ bunx biome --version/)).toHaveAttribute(
         "aria-expanded",
-        "true",
+        "true"
       );
       const summaries = screen.getAllByRole("button", {
         name: /执行过程/,
@@ -239,7 +236,7 @@ describe("SessionReader", () => {
     it("其余来源用通用动词（i18n）", () => {
       renderReader("hermes", fixtures.generic);
       fireEvent.click(
-        screen.getAllByRole("button", { name: /^展开执行过程/ })[0],
+        screen.getAllByRole("button", { name: /^展开执行过程/ })[0]
       );
       expect(stepButton(/运行 df -h \//)).toBeInTheDocument();
     });
@@ -329,13 +326,13 @@ describe("SessionReader", () => {
 
     fireEvent.click(within(region).getByRole("button", { name: "显示全部" }));
     expect(
-      await within(region).findByText(/LONG_COMMAND_TAIL/),
+      await within(region).findByText(/LONG_COMMAND_TAIL/)
     ).toBeInTheDocument();
     expect(getBlockContent).toHaveBeenCalledWith(
       "claude",
       "/mock/claude.jsonl",
       expect.objectContaining({ kind: "jsonl", offset: 10 }),
-      expect.objectContaining({ offset: 0 }),
+      expect.objectContaining({ offset: 0 })
     );
   });
 
@@ -355,13 +352,13 @@ describe("SessionReader", () => {
     fireEvent.click(within(region).getByRole("button", { name: "显示全部" }));
 
     expect(
-      await within(region).findByText(/FULL OUTPUT line 88/),
+      await within(region).findByText(/FULL OUTPUT line 88/)
     ).toBeInTheDocument();
     expect(getBlockContent).toHaveBeenCalledWith(
       "claude",
       "/mock/claude.jsonl",
       expect.objectContaining({ kind: "jsonl", offset: 201733 }),
-      expect.objectContaining({ offset: 0 }),
+      expect.objectContaining({ offset: 0 })
     );
   });
 
@@ -379,13 +376,13 @@ describe("SessionReader", () => {
     fireEvent.click(screen.getByRole("button", { name: "显示全部" }));
 
     expect(
-      await screen.findByText(/FULL COMPACTION SUMMARY/),
+      await screen.findByText(/FULL COMPACTION SUMMARY/)
     ).toBeInTheDocument();
     expect(getBlockContent).toHaveBeenCalledWith(
       "codex",
       "/mock/codex.jsonl",
       expect.objectContaining({ kind: "jsonl", pointer: "/payload/message" }),
-      expect.objectContaining({ offset: 0 }),
+      expect.objectContaining({ offset: 0 })
     );
   });
 
@@ -400,14 +397,14 @@ describe("SessionReader", () => {
         observe() {}
         disconnect() {}
         unobserve() {}
-      },
+      }
     );
     const getImage = vi.mocked(sessionsApi.getImage);
 
     renderReader("claude", fixtures.claude);
     expect(screen.getByRole("img", { name: "图 1" })).toHaveAttribute(
       "aria-busy",
-      "true",
+      "true"
     );
     expect(getImage).not.toHaveBeenCalled();
 
@@ -415,15 +412,15 @@ describe("SessionReader", () => {
       observers.forEach((callback) =>
         callback(
           [{ isIntersecting: true } as IntersectionObserverEntry],
-          {} as IntersectionObserver,
-        ),
+          {} as IntersectionObserver
+        )
       );
     });
     await waitFor(() => expect(getImage).toHaveBeenCalled());
     const open = await screen.findByRole("button", { name: /放大查看：图 1/ });
     expect(within(open).getByRole("img")).toHaveAttribute(
       "src",
-      "blob:mock-image",
+      "blob:mock-image"
     );
     fireEvent.click(open);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
@@ -433,7 +430,7 @@ describe("SessionReader", () => {
   it("查找命中在折叠的步骤里时自动展开该轮与该步", async () => {
     renderReader("claude", fixtures.claude);
     expect(
-      screen.queryByRole("button", { name: /Grep\(tokio_util in src\)/ }),
+      screen.queryByRole("button", { name: /Grep\(tokio_util in src\)/ })
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "在会话中查找" }));
@@ -443,11 +440,11 @@ describe("SessionReader", () => {
     await waitFor(() =>
       expect(stepButton(/Grep\(tokio_util in src\)/)).toHaveAttribute(
         "aria-expanded",
-        "true",
-      ),
+        "true"
+      )
     );
     expect(
-      screen.getByRole("region", { name: /Grep\(tokio_util in src\)/ }),
+      screen.getByRole("region", { name: /Grep\(tokio_util in src\)/ })
     ).toHaveTextContent("src/net/client.rs:7");
     expect(screen.getByText(/^1 \/ \d+$/)).toBeInTheDocument();
   });
@@ -466,8 +463,8 @@ describe("SessionReader", () => {
     expect(
       Array.from(
         conversation().querySelectorAll("mark"),
-        (mark) => mark.textContent,
-      ),
+        (mark) => mark.textContent
+      )
     ).toEqual(["İ", "İ", "İ"]);
     fireEvent.click(screen.getByRole("button", { name: "下一个匹配" }));
     expect(await screen.findByText("2 / 3")).toBeInTheDocument();
@@ -499,21 +496,21 @@ describe("SessionReader", () => {
       });
 
       expect(await screen.findByText("1 / 1")).toBeInTheDocument();
-      const rawMatch =
-        within(conversation()).getByText("原文中的匹配").parentElement!;
+      const rawMatch = within(conversation()).getByText("原文中的匹配")
+        .parentElement!;
       expect(
         Array.from(
           rawMatch.querySelectorAll("mark"),
-          (mark) => mark.textContent,
-        ),
+          (mark) => mark.textContent
+        )
       ).toEqual([expected]);
       if (path.includes("😀")) {
         expect(rawMatch.textContent?.match(/😀/gu)).toHaveLength(2);
       }
       expect(
-        within(conversation()).getByRole("link", { name: "docs" }),
+        within(conversation()).getByRole("link", { name: "docs" })
       ).toBeInTheDocument();
-    },
+    }
   );
 
   it("保留相邻原文片段重叠区域里的全部高亮", async () => {
@@ -530,16 +527,13 @@ describe("SessionReader", () => {
     });
 
     expect(await screen.findByText("1 / 3")).toBeInTheDocument();
-    const rawMatch =
-      within(conversation()).getByText("原文中的匹配").parentElement!;
+    const rawMatch = within(conversation()).getByText("原文中的匹配")
+      .parentElement!;
     const snippets = rawMatch.querySelectorAll("p");
     expect(snippets).toHaveLength(2);
     for (const snippet of snippets) {
       expect(
-        Array.from(
-          snippet.querySelectorAll("mark"),
-          (mark) => mark.textContent,
-        ),
+        Array.from(snippet.querySelectorAll("mark"), (mark) => mark.textContent)
       ).toEqual(["x", "x"]);
     }
   });
@@ -551,7 +545,7 @@ describe("SessionReader", () => {
     const questions = within(outline).getAllByText("你", { exact: false });
     expect(questions.length).toBeGreaterThan(0);
     expect(
-      within(outline).getByText(/cargo build 一直报 tokio_util 找不到/),
+      within(outline).getByText(/cargo build 一直报 tokio_util 找不到/)
     ).toBeInTheDocument();
     expect(within(outline).getByText(/构建已经通过/)).toBeInTheDocument();
 
@@ -561,10 +555,10 @@ describe("SessionReader", () => {
     // 关掉后目录消失，开关记住状态
     fireEvent.click(screen.getByRole("button", { name: "对话目录" }));
     expect(
-      screen.queryByRole("navigation", { name: "对话目录" }),
+      screen.queryByRole("navigation", { name: "对话目录" })
     ).not.toBeInTheDocument();
     expect(window.localStorage.getItem("cc-switch.sessionReader.outline")).toBe(
-      "false",
+      "false"
     );
   });
 
@@ -581,7 +575,7 @@ describe("SessionReader", () => {
       msg(
         "assistant",
         [chapter("ch1", "梳理现状", "先读代码"), call("c1"), call("c2")],
-        { turnId: "t1" },
+        { turnId: "t1" }
       ),
       msg("tool", [result("ch1"), result("c1"), result("c2")], {
         turnId: "t1",
@@ -600,10 +594,10 @@ describe("SessionReader", () => {
     fireEvent.click(within(outline).getByRole("button", { name: /梳理现状/ }));
 
     await userEvent.click(
-      screen.getByRole("button", { name: "claude 会话 的更多操作" }),
+      screen.getByRole("button", { name: "claude 会话 的更多操作" })
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "复制整段为 Markdown" }),
+      await screen.findByRole("menuitem", { name: "复制整段为 Markdown" })
     );
     const [markdown] = onCopy.mock.calls[0] as [string, string];
     expect(markdown).toContain("### 梳理现状\n\n> 先读代码");
@@ -616,7 +610,7 @@ describe("SessionReader", () => {
     renderReader("claude", fixtures.claude);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "导出为 Markdown 文件" }),
+      screen.getByRole("button", { name: "导出为 Markdown 文件" })
     );
 
     await waitFor(() => expect(exportMarkdown).toHaveBeenCalledTimes(1));
@@ -631,47 +625,47 @@ describe("SessionReader", () => {
     fireEvent.click(screen.getByRole("button", { name: "对话" }));
     expect(screen.getByRole("button", { name: "对话" })).toHaveAttribute(
       "aria-pressed",
-      "true",
+      "true"
     );
     expect(
-      screen.queryByRole("button", { name: /Bash\(/ }),
+      screen.queryByRole("button", { name: /Bash\(/ })
     ).not.toBeInTheDocument();
     expect(
-      within(conversation()).getByText(/cargo build 一直报 tokio_util 找不到/),
+      within(conversation()).getByText(/cargo build 一直报 tokio_util 找不到/)
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "改动" }));
     expect(screen.getByRole("button", { name: "对话" })).toHaveAttribute(
       "aria-pressed",
-      "false",
+      "false"
     );
     expect(stepButton(/Update\(Cargo\.toml\)/)).toBeInTheDocument();
     expect(stepButton(/Write\(CHANGELOG\.md\)/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /Bash\(/ }),
+      screen.queryByRole("button", { name: /Bash\(/ })
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "全部" }));
     expect(screen.getByRole("button", { name: "全部" })).toHaveAttribute(
       "aria-pressed",
-      "true",
+      "true"
     );
   });
 
   it("复制 Markdown 含步骤列表，默认不含思考", async () => {
     renderReader("claude", fixtures.claude);
     await userEvent.click(
-      screen.getByRole("button", { name: "claude 会话 的更多操作" }),
+      screen.getByRole("button", { name: "claude 会话 的更多操作" })
     );
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "复制整段为 Markdown" }),
+      await screen.findByRole("menuitem", { name: "复制整段为 Markdown" })
     );
     expect(onCopy).toHaveBeenCalledTimes(1);
     const [markdown] = onCopy.mock.calls[0] as [string, string];
     expect(markdown).toMatch(/^# claude 会话/);
     expect(markdown).toContain("**你**");
     expect(markdown).toContain(
-      "- ⏺ Bash(cargo build 2>&1 | tail -50) — 失败 · exit 101 · 12s",
+      "- ⏺ Bash(cargo build 2>&1 | tail -50) — 失败 · exit 101 · 12s"
     );
     expect(markdown).toContain("- ⏺ Update(Cargo.toml) — +1 −0");
     expect(markdown).toContain("**Claude Code**");
@@ -702,10 +696,10 @@ describe("SessionReader", () => {
     await user.keyboard(" ");
     expect(stepButton(/Read\(Cargo\.toml:1-40\)/)).toHaveAttribute(
       "aria-expanded",
-      "true",
+      "true"
     );
     expect(
-      screen.getByRole("region", { name: /Read\(Cargo\.toml:1-40\)/ }),
+      screen.getByRole("region", { name: /Read\(Cargo\.toml:1-40\)/ })
     ).toHaveTextContent("tokio = ");
   });
 
@@ -714,7 +708,7 @@ describe("SessionReader", () => {
     expect(screen.queryByText(/上下文 · /)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "显示选项" }));
     await userEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: "显示注入的上下文" }),
+      await screen.findByRole("menuitemcheckbox", { name: "显示注入的上下文" })
     );
     expect((await screen.findAllByText(/上下文 · /)).length).toBeGreaterThan(0);
   });
@@ -741,17 +735,16 @@ describe("SessionReader", () => {
           onBack={vi.fn()}
           onLaunch={vi.fn()}
           onCopy={onCopy}
-          onOpenTerminalSettings={vi.fn()}
           onReload={vi.fn()}
           onDelete={vi.fn()}
         />
-      </QueryClientProvider>,
+      </QueryClientProvider>
     );
     expect(
-      screen.getByText(`已加载 4 / ${fixtures.claude.length}`),
+      screen.getByText(`已加载 4 / ${fixtures.claude.length}`)
     ).toBeInTheDocument();
     expect(
-      within(conversation()).getByText(/cargo build 一直报 tokio_util 找不到/),
+      within(conversation()).getByText(/cargo build 一直报 tokio_util 找不到/)
     ).toBeInTheDocument();
   });
 
@@ -792,8 +785,8 @@ describe("SessionReader", () => {
             Target: "before",
             Replacement: "after",
           }),
-        }),
-      ),
+        })
+      )
     ).toBe("@@\n-before\n+after");
     expect(
       buildInputDiff(
@@ -803,8 +796,8 @@ describe("SessionReader", () => {
             TargetFile: "/a.rs",
             ReplacementChunks: [{ TargetContent: "only_old" }],
           }),
-        }),
-      ),
+        })
+      )
     ).toBeNull();
     expect(
       buildInputDiff(
@@ -814,16 +807,16 @@ describe("SessionReader", () => {
             TargetFile: "/a.rs",
             CodeContent: "line1\nline2\n",
           }),
-        }),
-      ),
+        })
+      )
     ).toBe("@@\n+line1\n+line2");
     expect(
       buildInputDiff(
         call("c-empty", "write", {
           rawName: "write_file",
           ...fullInput({ Path: "/.gitkeep", Content: "" }),
-        }),
-      ),
+        })
+      )
     ).toBeNull();
 
     renderReader("agy", [
@@ -881,7 +874,7 @@ describe("SessionReader", () => {
             inputTotalLen: taskInput.length,
           }),
         ],
-        { turnId: "t1" },
+        { turnId: "t1" }
       ),
       msg(
         "tool",
@@ -891,7 +884,7 @@ describe("SessionReader", () => {
           result("agy-cmd"),
           result("agy-task"),
         ],
-        { turnId: "t1" },
+        { turnId: "t1" }
       ),
     ]);
 
@@ -917,7 +910,7 @@ describe("SessionReader", () => {
       name: /运行 export FOO=1…/,
     });
     expect(
-      within(cmdRegion).getByText(/cargo test --lib agy/),
+      within(cmdRegion).getByText(/cargo test --lib agy/)
     ).toBeInTheDocument();
     expect(within(cmdRegion).queryByText("参数")).not.toBeInTheDocument();
 
@@ -930,7 +923,7 @@ describe("SessionReader", () => {
     expect(paramsBtn).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(paramsBtn);
     expect(
-      within(taskRegion).getByText(/"TaskId": "conv-1\/task-8"/),
+      within(taskRegion).getByText(/"TaskId": "conv-1\/task-8"/)
     ).toBeInTheDocument();
   });
 });
